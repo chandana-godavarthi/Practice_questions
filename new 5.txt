@@ -1,0 +1,337 @@
+
+Difference between RDD, DataFrame, Dataset and practical usage today.
+Explain lazy evaluation with an example.
+Narrow vs wide transformations (examples and impact).
+Why repartition vs coalesce? When each?
+Catalyst optimizer: what it does for a typical query.
+Broadcast join conditions: when auto vs manual hint.
+Using window functions for dedup or SCD logic.
+Distinguish distinct vs dropDuplicates(key set).
+When to prefer native expressions over UDFs.
+pandas UDF vs regular UDF vs built-in functions: performance considerations.
+mapPartitions vs map: when beneficial.
+Common causes of data skew and mitigation (salting, broadcast, repartition strategy).
+Purpose of persist levels (MEMORY_ONLY, MEMORY_AND_DISK, etc.).
+Explain explain() output (logical vs physical plan).
+Delta Lake
+
+Benefits of Delta over plain Parquet (ACID, schema evolution, time travel).
+How MERGE works and typical upsert pattern.
+Time travel use case and syntax.
+VACUUM risks and safe retention period.
+OPTIMIZE + ZORDER: when valuable, when not.
+Handling schema evolution vs enforcement.
+Small file problem: causes and remedies.
+Implementing SCD Type 2 with Delta MERGE (key steps).
+Change Data Feed (CDF) use cases.
+Detecting orphaned files or inconsistent transaction log states (basic approach).
+Performance & Optimization
+
+Interpreting Spark UI: stages, tasks, shuffle read/write.
+Adjusting shuffle partitions (default vs tuned).
+Identifying unnecessary shuffles (join/filter/order patterns).
+Skew handling hints vs design fixes.
+When caching harms performance.
+AQE benefits (skew join handling, partition coalescing).
+Predicate/file pruning in Parquet/Delta.
+Choosing partition columns (cardinality trade-offs).
+File sizing strategy (too many tiny files impact).
+Diagnosing slow joins (DataFrame size estimation, broadcast viability).
+Data Modeling & Architecture
+
+Medallion (bronze/silver/gold) pattern: purpose of each layer.
+Designing dimension vs fact structures in a lakehouse.
+Idempotent batch load strategy.
+Partition strategy pitfalls (high cardinality, overpartitioning).
+Normalized vs denormalized gold tables trade-offs.
+Implementing audit columns (created_at/updated_at) robustly.
+Ensuring referential integrity without enforced constraints.
+SQL & Lakehouse Usage
+
+Temporary view vs global temp view vs permanent table.
+Efficient duplicate removal (window row_number pattern).
+Using higher-order functions on arrays/maps.
+Window frame RANGE vs ROWS difference.
+Avoiding Cartesian joins (missing join conditions symptoms).
+Dynamic partition overwrite behavior.
+Impact of ORDER BY without LIMIT.
+Testing & Quality
+
+Unit testing PySpark transformations (pytest + chispa).
+Golden dataset vs property-based testing.
+Data quality rule enforcement (null checks, domain validation).
+Detecting schema drift early.
+Ensuring no duplicate business keys post-load.
+Debugging & Reliability
+
+Common causes of driver memory pressure.
+Symptoms of Python worker serialization overhead.
+Handling job retries without duplicating data.
+Investigating skew vs straggler tasks.
+Recovering from accidental bad overwrite of a Delta table.
+Diagnosing excessive GC in executors.
+Databricks Platform & Ops
+
+All-purpose cluster vs job cluster: differences and use cases.
+Cluster autoscaling trade-offs.
+Init script use cases and pitfalls.
+Notebook modularization best practices (reusable functions vs monolith).
+Managing Python library dependencies (wheels/requirements).
+Repos-based CI/CD basics.
+Secret management (scope usage, avoiding hardcoding).
+Cluster policies purpose.
+Governance & Security (non-AWS specific)
+
+Row/column masking pattern in SQL.
+Auditing data changes (Delta history).
+Enforcing constraints (NOT NULL, generated columns).
+Lineage capture benefits (Unity Catalog basics).
+PII handling strategies (redaction, isolation hop).
+Advanced Mid-Level Topics
+
+When to disable AQE temporarily.
+Using broadcast hints safely (avoid overuse).
+Kryo serialization configuration benefit.
+Whole-stage code generation concept (high-level).
+Vectorized Parquet read: when bypassed.
+Handling very wide tables (column explosion concerns).
+Merging large batches efficiently (partition pruning, predicate usage).
+Comparing MERGE vs INSERT + DELETE for certain workloads.
+Scenario-Based
+
+Slow MERGE into Delta: diagnostic steps.
+Excessive small files in silver layer: remediation plan.
+Join output duplicates unexpectedly: investigation steps.
+Unexpected schema evolution breaks downstream: containment and fix.
+High shuffle read time: prioritization of fixes.
+Cache not improving performance: evaluation approach.
+Soft Tech-Focused (Still Technical)
+
+Mentoring juniors on avoiding collect().
+Prioritizing performance refactor vs new feature under time pressure.
+Communicating impact of poor partition design to stakeholders.
+
+Core Spark & PySpark Fundamentals
+
+Explain Spark architecture: driver, executors, cluster manager.
+RDD vs DataFrame vs Dataset: differences, when each is justified.
+Lazy evaluation & lineage; why it matters.
+Actions vs transformations; examples.
+Narrow vs wide transformations; impact on shuffles.
+Job → stages → tasks lifecycle.
+Logical plan vs physical plan; viewing with explain().
+Catalyst optimizer: rule-based vs cost-based aspects.
+Whole-stage code generation (Tungsten) benefits & limits.
+Broadcast join auto-selection vs manual hints.
+Causes and mitigation of data skew (salting, broadcast, partitioning).
+map vs mapPartitions; performance considerations.
+coalesce vs repartition; when each.
+repartitionByRange vs standard repartition.
+persist vs cache; storage levels and eviction.
+Accumulators and broadcast variables; use cases.
+Speculative execution: purpose and configuration.
+Serialization overhead (Java vs Kryo); when to enable Kryo.
+Python worker / JVM gateway overhead; mitigation patterns.
+Handling very long lineage graphs.
+Locality levels in task scheduling.
+collect vs take vs head; dangers of collect.
+Window functions: frames (ROWS vs RANGE) and use cases.
+Higher-order functions on arrays/maps (transform, filter, aggregate).
+dropDuplicates vs distinct; implications.
+explode / posexplode performance considerations.
+Handling nulls & nullable schema internals.
+UDF vs pandas UDF vs built-ins; performance trade-offs.
+Arrow vectorization requirements & pitfalls.
+When a UDF blocks predicate/file pruning.
+Identifying and fixing hidden Cartesian joins.
+Avoiding Python object bloat in UDF closures.
+Diagnosing excessive Python deserialization time.
+DataFrames / APIs Advanced
+
+Explicit schema vs inference; stability vs speed.
+Nested struct/array flattening techniques.
+Schema drift handling strategy.
+Conditional transformations patterns (when/otherwise chaining).
+Efficient pivot/unpivot patterns on sparse data.
+Large aggregations: avoiding memory pressure.
+Partition pruning and predicate pushdown limitations (nested fields).
+Range partitioning benefits for ordered queries.
+Column cardinality impact on join strategy.
+Ensuring deterministic ordering when none guaranteed.
+Delta Lake (Standard & Advanced)
+
+Delta vs Parquet (ACID, time travel, schema evolution, DML).
+Transaction log structure (_delta_log).
+Concurrent write conflict resolution basics.
+MERGE mechanics & performance tuning (partition pruning, predicates).
+Upsert key design & duplicate avoidance.
+SCD Type 2 implementation pattern.
+Time travel use cases & syntax (VERSION AS OF / TIMESTAMP AS OF).
+VACUUM retention risks & safe defaults.
+OPTIMIZE and small file compaction triggers.
+ZORDER clustering: when it helps, when noise.
+Deletion vectors (purpose and performance effects).
+Schema evolution vs enforcement; avoiding silent column drops.
+Generated columns & constraints (NOT NULL, CHECK).
+Change Data Feed (CDF) use cases & internal concept.
+Detecting orphaned files vs valid tombstones.
+Handling partition evolution (adding/changing partition columns).
+Point-in-time reconstruction / rollback strategy.
+Comparing MERGE vs INSERT+DELETE for certain workloads.
+Safe rollback after bad overwrite (restore snapshot / time travel).
+Large batch MERGE slowness diagnosis steps.
+Unity Catalog & Metadata Governance
+
+Catalog / schema / table hierarchy vs legacy Hive metastore.
+Grants model (catalog, schema, table, view).
+Row/column-level security strategies (views, masking functions).
+External locations & secure access.
+Managed vs external tables in UC.
+Data lineage capture and limitations.
+Sharing & collaboration (table shares basics).
+Migration from legacy metastore to UC; high-level steps.
+Security & Compliance (Non-Cloud Specific)
+
+PII masking approaches (tokenization, hashing).
+Enforcing NOT NULL & CHECK constraints effectively.
+Secrets usage; preventing leakage in logs.
+Auditing data changes (DESCRIBE HISTORY, version diff).
+Column-level lineage for regulated fields.
+Credential passthrough conceptual (if applicable outside AWS specifics).
+Performance & Optimization
+
+Reading Spark UI: shuffle read/write, GC, task skew, failures.
+Common shuffle causes; reduction strategies.
+Skew hints vs actual data model fixes.
+AQE features (partition coalescing, skew join handling, adaptive broadcast).
+When to disable AQE (edge cases: stable partition sizing, regression).
+Predicate/file pruning and data skipping benefits.
+File size tuning (avoid tiny files; balance parallelism).
+Overpartitioning vs underpartitioning impacts.
+Cache misuse signs (never reused, eviction churn).
+Diagnosing stragglers beyond skew (I/O hotspots, JVM GC).
+Serialization vs compute bottleneck identification.
+Vectorized Parquet reader: when disabled (UDFs, unsupported types).
+Memory pressure symptoms (OOM, spill metrics).
+GC pause analysis basics.
+Detecting unnecessary wide transformations chain.
+Data Modeling & Lakehouse Architecture
+
+Medallion (bronze / silver / gold) purpose & data quality progression.
+Idempotent batch processing strategies.
+Surrogate key generation (sequences, hash keys) & collision avoidance.
+Designing partition keys (low–medium cardinality guidelines).
+Normalized vs denormalized gold tables trade-offs.
+Dimension vs fact tables in lakehouse context.
+Implementing audit columns (created_at, updated_at).
+Slowly Changing Dimensions late arrival handling.
+Referential integrity emulation (checks, assertions).
+Multi-tenant logical isolation patterns.
+Schema versioning & contract enforcement.
+SQL & Query Techniques
+
+Temporary view vs global temp view vs persistent table.
+Efficient dedup (row_number + partition filter).
+Window frame RANGE vs ROWS practical differences.
+Dynamic partition overwrite semantics.
+Handling case sensitivity toggles.
+Using higher-order SQL functions (transform/filter on arrays).
+Avoiding ORDER BY full sort without LIMIT.
+Approximate functions accuracy trade-offs (approx_count_distinct).
+Using QUALIFY-equivalent patterns (filtering on window results).
+Safe pivoting large cardinality columns.
+Testing & Quality Assurance
+
+Unit testing transformations (pytest + chispa).
+Golden dataset baseline vs property-based tests.
+Schema validation & drift detection in CI.
+Data quality checks (null thresholds, domain rules).
+Duplicate key detection at scale (window/group audit).
+Regression testing after logic changes (snapshot compare).
+Data contract enforcement (expected schema + invariants).
+Reconciliation counts between hops (source vs target).
+Observability & Reliability
+
+Custom metrics collection (accumulators, log events).
+SparkListener for pipeline observability.
+SLA definition (latency, completeness).
+Detecting partial writes or silent failures.
+Retry strategies for idempotent stages.
+Handling pipeline recovery after driver/executor failure.
+Identifying phantom partitions (metadata vs filesystem).
+Monitoring small file proliferation trends.
+Chaos/failure injection concepts for robustness.
+Dependency & Environment Management
+
+Notebook-scoped vs cluster-scoped libraries.
+Managing Python dependencies (requirements.txt, wheel packaging).
+Version pinning to avoid transitive breakage.
+Init scripts optimization (avoid long startup).
+Resolving conflicting library versions.
+Multi-repo modular code organization.
+Promoting code across dev/test/prod (branch/tag strategy).
+Reusable utilities vs monolithic notebooks.
+Refactoring & Maintainability
+
+Splitting large notebooks into modules/jobs.
+Avoiding hidden actions inside helpers.
+Functional vs imperative transformation style.
+Ensuring reproducibility (code + data version alignment).
+Auditing transformation changes between Git commits impacting outputs.
+Feature toggles / configuration-driven logic.
+Linting & style enforcement (ruff/flake8) in Repos.
+Advanced / Edge Topics
+
+Handling extremely wide tables (schema explosion impacts).
+Large schema refactor (rename columns without full rewrite).
+Deletion vectors adoption implications.
+Benchmarking across Databricks Runtime versions.
+Generated columns edge cases (dependency ordering).
+Detecting and remediating orphaned Delta files.
+Manual inspection of _delta_log JSON & checkpoints.
+Ensuring deterministic row numbering for business keys.
+Non-deterministic ordering mitigation before hashing/aggregation.
+Large nested JSON ingestion optimization.
+Column pruning effects on nested arrays/maps.
+Cardinality shifts affecting join strategy regression.
+Simulating skew locally for optimization testing.
+Diagnosing Python worker restarts and instability.
+Time zone normalization across heterogeneous timestamp formats.
+Ensuring cache actually materializes (storage status verification).
+Identifying when to replace pandas UDF with native expression.
+Preventing action calls in library utilities (design patterns).
+Metadata operation overhead reduction (partition count, listing frequency).
+Multi-tenant cost attribution modeling (tagging jobs, metrics).
+Versioning & Migration
+
+Migrating Parquet tables to Delta (strategy: convert vs rewrite).
+Legacy Hive SQL → DataFrame refactor approach.
+Runtime upgrade planning (compatibility, test matrix).
+Rollback strategies for logic & data simultaneously.
+Incremental adoption of new Delta features (CDF, deletion vectors).
+Governance & Risk
+
+Policy enforcement (cluster policies basics without cloud specifics).
+Access pattern auditing; lineage + history synergy.
+Data retention strategies (logical vs physical delete).
+PII isolation in early medallion layer (quarantine zone).
+Constraint coverage: technical gaps & compensating controls.
+Scenario / Diagnostic Questions
+
+MERGE performance degradation: diagnostic sequence.
+Exploding small files after heavy ingestion: remediation plan.
+Cache offering no speedup: root cause steps.
+Shuffle read massive, write modest: interpretation.
+Skew persists despite salting: next mitigations.
+Overwritten table accidentally: recovery procedure.
+High driver memory usage only: investigative path.
+Frequent GC pauses: tuning approach.
+Inconsistent duplicate counts across runs: investigation.
+Schema evolution broke downstream parse: containment & fix.
+Soft Technical (Team & Communication)
+
+Coaching peers to avoid collect().
+Justifying partition strategy changes to stakeholders.
+Prioritizing performance refactor vs feature delivery.
+Postmortem structure for data quality incident.
+Communicating trade-offs of denormalization for analytics latency.

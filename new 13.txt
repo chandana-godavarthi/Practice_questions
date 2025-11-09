@@ -1,0 +1,3665 @@
+
+
+## 1. Find Employees with Salary Higher Than Their Manager
+
+Given employee data with manager relationships, find employees earning more than their managers.
+
+```
++------+--------+--------+------------+
+|emp_id|name    |salary  |manager_id  |
++------+--------+--------+------------+
+|1     |Alice   |80000   |3           |
+|2     |Bob     |70000   |3           |
+|3     |Charlie |75000   |NULL        |
+|4     |David   |90000   |3           |
++------+--------+--------+------------+
+```
+
+## 2. Calculate Running Total and Moving Average
+
+Calculate running total of sales and 3-day moving average for each product.
+
+```
++----------+------------+-------+
+|product_id|date        |sales  |
++----------+------------+-------+
+|101       |2023-01-01  |100    |
+|101       |2023-01-02  |150    |
+|101       |2023-01-03  |200    |
+|101       |2023-01-04  |120    |
+|102       |2023-01-01  |80     |
+|102       |2023-01-02  |90     |
++----------+------------+-------+
+```
+
+## 3. Detect Duplicate Records with Fuzzy Matching
+
+Find duplicate customer records where names are similar (Levenshtein distance < 3) and phone numbers match last 7 digits.
+
+```
++-----------+-------------+------------+
+|customer_id|name         |phone       |
++-----------+-------------+------------+
+|1          |John Smith   |9876543210  |
+|2          |Jon Smith    |1239876543210|
+|3          |Jane Doe     |5551234567  |
+|4          |John Smth    |9876543210  |
++-----------+-------------+------------+
+```
+
+## 4. Session Analysis with Gap Detection
+
+Identify user sessions where a session ends after 30 minutes of inactivity. Calculate session duration and event count per session.
+
+```
++-------+---------------------+-----------+
+|user_id|timestamp            |event_type |
++-------+---------------------+-----------+
+|1      |2023-01-01 10:00:00  |login      |
+|1      |2023-01-01 10:15:00  |click      |
+|1      |2023-01-01 10:45:00  |click      |
+|1      |2023-01-01 11:30:00  |login      |
+|2      |2023-01-01 09:00:00  |login      |
++-------+---------------------+-----------+
+```
+
+## 5. Find Missing Dates in Time Series
+
+Identify missing dates in product inventory records for each product between their first and last recorded dates.
+
+```
++----------+------------+----------+
+|product_id|date        |inventory |
++----------+------------+----------+
+|101       |2023-01-01  |100       |
+|101       |2023-01-03  |95        |
+|101       |2023-01-05  |90        |
+|102       |2023-01-01  |50        |
+|102       |2023-01-04  |45        |
++----------+------------+----------+
+```
+
+## 6. Hierarchical Data - Department Budget Rollup
+
+Calculate total budget for each department including all sub-departments.
+
+```
++--------+-------------+-----------+--------+
+|dept_id |dept_name    |parent_id  |budget  |
++--------+-------------+-----------+--------+
+|1       |Engineering  |NULL       |100000  |
+|2       |Backend      |1          |60000   |
+|3       |Frontend     |1          |40000   |
+|4       |Sales        |NULL       |80000   |
+|5       |Enterprise   |4          |50000   |
++--------+-------------+-----------+--------+
+```
+
+## 7. Complex Aggregation with Multiple Conditions
+
+From transaction data, calculate for each customer:
+- Total spend
+- Number of high-value transactions (>1000)
+- Average transaction amount for weekdays vs weekends
+- Most purchased category
+
+```
++-----------+--------+------------+----------+----------+
+|customer_id|amount  |date        |day_of_week|category |
++-----------+--------+------------+-----------+----------+
+|1          |500     |2023-01-02  |Monday     |Electronics|
+|1          |1500    |2023-01-07  |Saturday   |Electronics|
+|1          |300     |2023-01-09  |Monday     |Clothing  |
+|2          |800     |2023-01-03  |Tuesday    |Electronics|
++-----------+--------+------------+-----------+----------+
+```
+
+## 8. Unpivot Multiple Column Sets
+
+Transform wide format to long format where multiple measurement types need to be unpivoted.
+
+```
++-------+--------+--------+-----------+-----------+
+|date   |temp_am |temp_pm |humidity_am|humidity_pm|
++-------+--------+--------+-----------+-----------+
+|Jan-01 |20      |25      |60         |55         |
+|Jan-02 |18      |23      |65         |58         |
++-------+--------+--------+-----------+-----------+
+
+Transform to:
++-------+--------+------+----------+
+|date   |period  |temp  |humidity  |
++-------+--------+------+----------+
+|Jan-01 |AM      |20    |60        |
+|Jan-01 |PM      |25    |55        |
++-------+--------+------+----------+
+```
+
+## 9. Identify Consecutive Events Pattern
+
+Find users who made 3 consecutive purchases without any returns in between.
+
+```
++-------+---------------------+-----------+
+|user_id|timestamp            |event_type |
++-------+---------------------+-----------+
+|1      |2023-01-01 10:00:00  |purchase   |
+|1      |2023-01-02 11:00:00  |purchase   |
+|1      |2023-01-03 12:00:00  |return     |
+|1      |2023-01-04 13:00:00  |purchase   |
+|2      |2023-01-01 10:00:00  |purchase   |
+|2      |2023-01-02 11:00:00  |purchase   |
+|2      |2023-01-03 12:00:00  |purchase   |
++-------+---------------------+-----------+
+```
+
+## 10. Complex Join with Multiple Conditions
+
+Join orders with shipments where shipment date is within 5 days of order date AND shipment weight matches order total weight (±10%).
+
+```
+Orders:
++--------+------------+-------------+
+|order_id|order_date  |total_weight |
++--------+------------+-------------+
+|1       |2023-01-01  |10.5         |
+|2       |2023-01-02  |20.0         |
++--------+------------+-------------+
+
+Shipments:
++-----------+--------+-------------+-------------+
+|shipment_id|order_id|shipment_date|actual_weight|
++-----------+--------+-------------+-------------+
+|S1         |1       |2023-01-03   |10.8         |
+|S2         |1       |2023-01-10   |10.5         |
+|S3         |2       |2023-01-04   |19.5         |
++-----------+--------+-------------+-------------+
+```
+
+These questions cover advanced PySpark concepts including window functions, complex aggregations, data transformations, and real-world data quality scenarios.
+
+Sirichandana-10713701_LTIMPG: These are very Good completed, please give more
+
+GitHub Copilot: # More Advanced PySpark Interview Questions
+
+## 11. Customer Retention Cohort Analysis
+
+Calculate monthly retention rate for customers based on their first purchase month.
+
+```
++-----------+------------+--------+
+|customer_id|order_date  |amount  |
++-----------+------------+--------+
+|1          |2023-01-15  |100     |
+|1          |2023-02-20  |150     |
+|1          |2023-04-10  |200     |
+|2          |2023-01-20  |80      |
+|2          |2023-03-15  |120     |
+|3          |2023-02-10  |90      |
++-----------+------------+--------+
+
+Expected Output:
++------------+--------+--------+--------+--------+
+|cohort_month|month_0 |month_1 |month_2 |month_3 |
++------------+--------+--------+--------+--------+
+|2023-01     |100%    |50%     |0%      |50%     |
+|2023-02     |100%    |0%      |100%    |NULL    |
++------------+--------+--------+--------+--------+
+```
+
+## 12. Detect Fraud Pattern - Velocity Checks
+
+Identify suspicious users who made more than 5 transactions from different cities within 2 hours.
+
+```
++-------+-----------+---------------------+----------+--------+
+|user_id|txn_id     |timestamp            |city      |amount  |
++-------+-----------+---------------------+----------+--------+
+|1      |T1         |2023-01-01 10:00:00  |New York  |100     |
+|1      |T2         |2023-01-01 10:30:00  |Boston    |200     |
+|1      |T3         |2023-01-01 11:00:00  |Chicago   |150     |
+|1      |T4         |2023-01-01 11:30:00  |Miami     |300     |
+|1      |T5         |2023-01-01 11:45:00  |Seattle   |250     |
+|1      |T6         |2023-01-01 11:50:00  |Denver    |180     |
++-------+-----------+---------------------+----------+--------+
+```
+
+## 13. Complex Nested JSON Transformation
+
+Parse nested JSON with arrays and structs, flatten it, and apply business logic.
+
+```python
+data = [
+    ('{"order_id":1,"customer":{"id":101,"name":"Alice","address":{"city":"NYC","zip":"10001"}},"items":[{"product":"Laptop","qty":1,"price":1000},{"product":"Mouse","qty":2,"price":25}]}',),
+    ('{"order_id":2,"customer":{"id":102,"name":"Bob","address":{"city":"LA","zip":"90001"}},"items":[{"product":"Keyboard","qty":1,"price":75}]}',)
+]
+
+Expected Output:
++--------+-----------+-------------+------+-----+----------+--------+-------------+
+|order_id|customer_id|customer_name|city  |zip  |product   |qty     |item_total   |
++--------+-----------+-------------+------+-----+----------+--------+-------------+
+|1       |101        |Alice        |NYC   |10001|Laptop    |1       |1000         |
+|1       |101        |Alice        |NYC   |10001|Mouse     |2       |50           |
+|2       |102        |Bob          |LA    |90001|Keyboard  |1       |75           |
++--------+-----------+-------------+------+-----+----------+--------+-------------+
+```
+
+## 14. Time Series Gap Filling with Interpolation
+
+Fill missing temperature readings using linear interpolation between known values.
+
+```
++----------+---------------------+--------+
+|sensor_id |timestamp            |temp    |
++----------+---------------------+--------+
+|S1        |2023-01-01 10:00:00  |20.0    |
+|S1        |2023-01-01 10:30:00  |NULL    |
+|S1        |2023-01-01 11:00:00  |NULL    |
+|S1        |2023-01-01 11:30:00  |26.0    |
+|S1        |2023-01-01 12:00:00  |NULL    |
++----------+---------------------+--------+
+
+Expected Output:
++----------+---------------------+--------+
+|sensor_id |timestamp            |temp    |
++----------+---------------------+--------+
+|S1        |2023-01-01 10:00:00  |20.0    |
+|S1        |2023-01-01 10:30:00  |22.0    |
+|S1        |2023-01-01 11:00:00  |24.0    |
+|S1        |2023-01-01 11:30:00  |26.0    |
+|S1        |2023-01-01 12:00:00  |26.0    |
++----------+---------------------+--------+
+```
+
+## 15. Find Second Highest/Lowest Value Per Group with Ties
+
+Find the second highest salary in each department. If there are ties, include all employees with that salary.
+
+```
++------+--------+------------+--------+
+|emp_id|name    |department  |salary  |
++------+--------+------------+--------+
+|1     |Alice   |Engineering |90000   |
+|2     |Bob     |Engineering |90000   |
+|3     |Charlie |Engineering |85000   |
+|4     |David   |Engineering |80000   |
+|5     |Eve     |Sales       |70000   |
+|6     |Frank   |Sales       |65000   |
+|7     |Grace   |Sales       |65000   |
++------+--------+------------+--------+
+```
+
+## 16. Cumulative Sum with Reset Condition
+
+Calculate cumulative sales but reset to zero whenever sales drop below 100.
+
+```
++----------+------------+-------+
+|product_id|date        |sales  |
++----------+------------+-------+
+|101       |2023-01-01  |150    |
+|101       |2023-01-02  |200    |
+|101       |2023-01-03  |80     |
+|101       |2023-01-04  |120    |
+|101       |2023-01-05  |150    |
+|101       |2023-01-06  |90     |
+|101       |2023-01-07  |110    |
++----------+------------+-------+
+
+Expected Output:
++----------+------------+-------+----------------+
+|product_id|date        |sales  |cumulative_sales|
++----------+------------+-------+----------------+
+|101       |2023-01-01  |150    |150             |
+|101       |2023-01-02  |200    |350             |
+|101       |2023-01-03  |80     |0               |
+|101       |2023-01-04  |120    |120             |
+|101       |2023-01-05  |150    |270             |
+|101       |2023-01-06  |90     |0               |
+|101       |2023-01-07  |110    |110             |
++----------+------------+-------+----------------+
+```
+
+## 17. Market Basket Analysis
+
+Find product pairs that are frequently bought together (in same order) with support > 2.
+
+```
++--------+----------+
+|order_id|product_id|
++--------+----------+
+|1       |A         |
+|1       |B         |
+|1       |C         |
+|2       |A         |
+|2       |B         |
+|3       |A         |
+|3       |C         |
+|4       |B         |
+|4       |C         |
+|5       |A         |
+|5       |B         |
++--------+----------+
+
+Expected Output:
++----------+----------+---------+
+|product_1 |product_2 |frequency|
++----------+----------+---------+
+|A         |B         |3        |
+|A         |C         |2        |
+|B         |C         |2        |
++----------+----------+---------+
+```
+
+## 18. Calculate Year-over-Year Growth Rate
+
+Calculate YoY growth percentage for each product and month combination.
+
+```
++----------+------+-------+-------+
+|product_id|year  |month  |revenue|
++----------+------+-------+-------+
+|101       |2022  |Jan    |10000  |
+|101       |2022  |Feb    |12000  |
+|101       |2023  |Jan    |15000  |
+|101       |2023  |Feb    |14000  |
+|102       |2022  |Jan    |8000   |
+|102       |2023  |Jan    |9000   |
++----------+------+-------+-------+
+
+Expected Output:
++----------+------+-------+-------+-----------+
+|product_id|year  |month  |revenue|yoy_growth%|
++----------+------+-------+-------+-----------+
+|101       |2023  |Jan    |15000  |50.0       |
+|101       |2023  |Feb    |14000  |16.67      |
+|102       |2023  |Jan    |9000   |12.5       |
++----------+------+-------+-------+-----------+
+```
+
+## 19. Slowly Changing Dimension Type 2
+
+Maintain historical records with effective dates when employee details change.
+
+```
+Current State:
++------+--------+------------+--------+------------+
+|emp_id|name    |department  |salary  |effective_dt|
++------+--------+------------+--------+------------+
+|1     |Alice   |Engineering |80000   |2022-01-01  |
+|2     |Bob     |Sales       |70000   |2022-01-01  |
++------+--------+------------+--------+------------+
+
+New Updates:
++------+--------+------------+--------+
+|emp_id|name    |department  |salary  |
++------+--------+------------+--------+
+|1     |Alice   |Management  |95000   |
+|3     |Charlie |Engineering |75000   |
++------+--------+------------+--------+
+
+Expected Output:
++------+--------+------------+--------+------------+----------+----------+
+|emp_id|name    |department  |salary  |effective_dt|end_date  |is_current|
++------+--------+------------+--------+------------+----------+----------+
+|1     |Alice   |Engineering |80000   |2022-01-01  |2023-12-31|false     |
+|1     |Alice   |Management  |95000   |2024-01-01  |9999-12-31|true      |
+|2     |Bob     |Sales       |70000   |2022-01-01  |9999-12-31|true      |
+|3     |Charlie |Engineering |75000   |2024-01-01  |9999-12-31|true      |
++------+--------+------------+--------+------------+----------+----------+
+```
+
+## 20. Find Islands and Gaps in Sequential Data
+
+Identify continuous ranges of days where stock was available vs unavailable.
+
+```
++----------+------------+----------+
+|product_id|date        |in_stock  |
++----------+------------+----------+
+|101       |2023-01-01  |true      |
+|101       |2023-01-02  |true      |
+|101       |2023-01-03  |false     |
+|101       |2023-01-04  |false     |
+|101       |2023-01-05  |true      |
+|101       |2023-01-06  |true      |
+|101       |2023-01-07  |true      |
++----------+------------+----------+
+
+Expected Output:
++----------+----------+------------+------------+----------+
+|product_id|in_stock  |start_date  |end_date    |days_count|
++----------+----------+------------+------------+----------+
+|101       |true      |2023-01-01  |2023-01-02  |2         |
+|101       |false     |2023-01-03  |2023-01-04  |2         |
+|101       |true      |2023-01-05  |2023-01-07  |3         |
++----------+----------+------------+------------+----------+
+```
+
+## 21. Recursive Parent-Child Relationship
+
+Find all subordinates (direct and indirect) for each manager including hierarchy level.
+
+```
++------+--------+------------+
+|emp_id|name    |manager_id  |
++------+--------+------------+
+|1     |CEO     |NULL        |
+|2     |VP1     |1           |
+|3     |VP2     |1           |
+|4     |Mgr1    |2           |
+|5     |Mgr2    |2           |
+|6     |Emp1    |4           |
+|7     |Emp2    |5           |
++------+--------+------------+
+
+Expected Output for manager_id=2:
++------+--------+------------+-------+
+|emp_id|name    |manager_id  |level  |
++------+--------+------------+-------+
+|4     |Mgr1    |2           |1      |
+|5     |Mgr2    |2           |1      |
+|6     |Emp1    |4           |2      |
+|7     |Emp2    |5           |2      |
++------+--------+------------+-------+
+```
+
+## 22. Time-Weighted Average
+
+Calculate time-weighted average stock price considering the duration each price was active.
+
+```
++------+---------------------+-------+
+|stock |timestamp            |price  |
++------+---------------------+-------+
+|AAPL  |2023-01-01 09:00:00  |150.0  |
+|AAPL  |2023-01-01 10:00:00  |152.0  |
+|AAPL  |2023-01-01 14:00:00  |148.0  |
+|AAPL  |2023-01-01 16:00:00  |151.0  |
++------+---------------------+-------+
+
+Expected: Calculate weighted average where each price is weighted by hours until next price change.
+```
+
+## 23. Data Quality Check - Schema Validation
+
+Validate that incoming data matches expected schema and data type constraints. Flag records with issues.
+
+```
++------+--------+-----+------------+-------+
+|emp_id|name    |age  |join_date   |salary |
++------+--------+-----+------------+-------+
+|1     |Alice   |30   |2020-01-01  |80000  |
+|2     |Bob     |abc  |2021-15-45  |xyz    |
+|3     |Charlie |-5   |2022-02-01  |75000  |
+|4     |NULL    |28   |2023-01-01  |70000  |
++------+--------+-----+------------+-------+
+
+Validation Rules:
+- emp_id: not null
+- name: not null, length > 0
+- age: integer, between 18-65
+- join_date: valid date format
+- salary: numeric, > 0
+```
+
+## 24. Event Funnel Analysis
+
+Calculate conversion rates through a multi-step funnel (view → cart → checkout → purchase).
+
+```
++-------+---------------------+-----------+----------+
+|user_id|timestamp            |event      |product_id|
++-------+---------------------+-----------+----------+
+|1      |2023-01-01 10:00:00  |view       |101       |
+|1      |2023-01-01 10:05:00  |add_cart   |101       |
+|1      |2023-01-01 10:10:00  |checkout   |101       |
+|1      |2023-01-01 10:15:00  |purchase   |101       |
+|2      |2023-01-01 11:00:00  |view       |102       |
+|2      |2023-01-01 11:05:00  |add_cart   |102       |
+|3      |2023-01-01 12:00:00  |view       |103       |
++-------+---------------------+-----------+----------+
+
+Expected Output:
++----------+-----+--------+----------+----------+------------------+
+|product_id|views|add_cart|checkout  |purchase  |view_to_purchase_%|
++----------+-----+--------+----------+----------+------------------+
+|101       |1    |1       |1         |1         |100%              |
+|102       |1    |1       |0         |0         |0%                |
+|103       |1    |0       |0         |0         |0%                |
++----------+-----+--------+----------+----------+------------------+
+```
+
+## 25. Loan Payment Schedule Generator
+
+Generate monthly payment schedule for loans with principal and interest breakdown.
+
+```
++--------+----------+---------------+--------+
+|loan_id |principal |annual_rate(%) |tenure  |
++--------+----------+---------------+--------+
+|L1      |100000    |12             |12      |
+|L2      |50000     |10             |6       |
++--------+----------+---------------+--------+
+
+Expected Output:
++--------+-------+-------------+----------+----------+--------+
+|loan_id |month  |opening_bal  |principal |interest  |closing |
++--------+-------+-------------+----------+----------+--------+
+|L1      |1      |100000       |7849.21   |1000      |92150.79|
+|L1      |2      |92150.79     |7927.70   |921.51    |84223.09|
+...
++--------+-------+-------------+----------+----------+--------+
+```
+
+These questions cover advanced topics like cohort analysis, fraud detection, nested data handling, time-series operations, and complex business logic implementation.
+
+Sirichandana-10713701_LTIMPG: More please
+
+GitHub Copilot: # Even More Advanced PySpark Interview Questions
+
+## 26. Find Longest Consecutive Streak
+
+Find the longest consecutive login streak for each user (days with no gaps).
+
+```
++-------+------------+
+|user_id|login_date  |
++-------+------------+
+|1      |2023-01-01  |
+|1      |2023-01-02  |
+|1      |2023-01-03  |
+|1      |2023-01-05  |
+|1      |2023-01-06  |
+|1      |2023-01-07  |
+|1      |2023-01-08  |
+|2      |2023-01-01  |
+|2      |2023-01-03  |
+|2      |2023-01-04  |
++-------+------------+
+
+Expected Output:
++-------+--------------+------------+------------+
+|user_id|longest_streak|streak_start|streak_end  |
++-------+--------------+------------+------------+
+|1      |4             |2023-01-05  |2023-01-08  |
+|2      |2             |2023-01-03  |2023-01-04  |
++-------+--------------+------------+------------+
+```
+
+## 27. Pivot Multiple Aggregations
+
+Create a pivot table with multiple aggregate functions simultaneously.
+
+```
++--------+-------+----------+-------+----------+
+|store_id|product|quarter   |sales  |quantity  |
++--------+-------+----------+-------+----------+
+|S1      |Laptop |Q1        |50000  |10        |
+|S1      |Laptop |Q2        |60000  |12        |
+|S1      |Mouse  |Q1        |2000   |50        |
+|S2      |Laptop |Q1        |45000  |9         |
++--------+-------+----------+-------+----------+
+
+Expected Output:
++--------+-------+----------+----------+----------+----------+
+|store_id|product|Q1_sales  |Q2_sales  |Q1_qty    |Q2_qty    |
++--------+-------+----------+----------+----------+----------+
+|S1      |Laptop |50000     |60000     |10        |12        |
+|S1      |Mouse  |2000      |NULL      |50        |NULL      |
+|S2      |Laptop |45000     |NULL      |9         |NULL      |
++--------+-------+----------+----------+----------+----------+
+```
+
+## 28. Anomaly Detection Using Z-Score
+
+Identify outlier transactions using statistical Z-score (beyond ±3 standard deviations).
+
+```
++-------+-----------+--------+
+|user_id|txn_id     |amount  |
++-------+-----------+--------+
+|1      |T1         |100     |
+|1      |T2         |120     |
+|1      |T3         |110     |
+|1      |T4         |5000    |
+|1      |T5         |115     |
+|2      |T6         |200     |
+|2      |T7         |10000   |
+|2      |T8         |220     |
++-------+-----------+--------+
+
+Expected Output: Flag T4 and T7 as anomalies with Z-score values.
+```
+
+## 29. Complex Window Function - First and Last Value with Conditions
+
+For each product, find the first profitable sale and last unprofitable sale in each month.
+
+```
++----------+--------+------------+------+--------+
+|product_id|sale_id |sale_date   |price |cost    |
++----------+--------+------------+------+--------+
+|101       |S1      |2023-01-05  |100   |80      |
+|101       |S2      |2023-01-10  |95    |100     |
+|101       |S3      |2023-01-15  |120   |90      |
+|101       |S4      |2023-01-20  |90    |95      |
+|101       |S5      |2023-02-05  |110   |85      |
++----------+--------+------------+------+--------+
+
+Expected Output:
++----------+-------+------------------+------------------+
+|product_id|month  |first_profit_date |last_loss_date    |
++----------+-------+------------------+------------------+
+|101       |2023-01|2023-01-05        |2023-01-20        |
+|101       |2023-02|2023-02-05        |NULL              |
++----------+-------+------------------+------------------+
+```
+
+## 30. Generate Synthetic Time Series Data
+
+Fill missing hourly readings with synthetic data based on same hour from previous week.
+
+```
++----------+---------------------+-------+
+|sensor_id |timestamp            |reading|
++----------+---------------------+-------+
+|S1        |2023-01-01 10:00:00  |25.5   |
+|S1        |2023-01-01 11:00:00  |26.0   |
+|S1        |2023-01-01 13:00:00  |27.5   |
+|S1        |2023-01-08 10:00:00  |24.8   |
+|S1        |2023-01-08 12:00:00  |NULL   |
++----------+---------------------+-------+
+
+Fill missing 12:00 reading using value from 2023-01-01 12:00 (interpolated or carried forward).
+```
+
+## 31. Customer Lifetime Value Prediction
+
+Calculate CLV metrics: average order value, purchase frequency, customer lifespan, and predicted CLV.
+
+```
++-----------+--------+------------+--------+
+|customer_id|order_id|order_date  |amount  |
++-----------+--------+------------+--------+
+|1          |O1      |2022-01-15  |100     |
+|1          |O2      |2022-03-20  |150     |
+|1          |O3      |2022-06-10  |200     |
+|1          |O4      |2023-01-05  |175     |
+|2          |O5      |2022-02-01  |80      |
+|2          |O6      |2022-02-15  |90      |
++-----------+--------+------------+--------+
+
+Expected Output:
++-----------+----------+------------------+--------------+-----+
+|customer_id|total_clv |avg_order_value   |purchase_freq |CLV  |
++-----------+----------+------------------+--------------+-----+
+|1          |625       |156.25            |4             |2500 |
+|2          |170       |85.00             |2             |340  |
++-----------+----------+------------------+--------------+-----+
+```
+
+## 32. Text Pattern Matching and Extraction
+
+Extract phone numbers, emails, and URLs from text using regex patterns.
+
+```
++------+------------------------------------------------------------------+
+|msg_id|message                                                           |
++------+------------------------------------------------------------------+
+|1     |Contact me at john@example.com or call 123-456-7890              |
+|2     |Visit https://example.com for details                            |
+|3     |Email: support@test.org Phone: (555) 123-4567                    |
++------+------------------------------------------------------------------+
+
+Expected Output:
++------+------------------+---------------+---------------------+
+|msg_id|emails            |phones         |urls                 |
++------+------------------+---------------+---------------------+
+|1     |[john@example.com]|[123-456-7890] |[]                   |
+|2     |[]                |[]             |[https://example.com]|
+|3     |[support@test.org]|[(555)123-4567]|[]                   |
++------+------------------+---------------+---------------------+
+```
+
+## 33. Sliding Window Aggregation with Custom Logic
+
+Calculate the sum of last 3 transactions only if all 3 are within 24 hours of each other.
+
+```
++-------+---------------------+--------+
+|user_id|timestamp            |amount  |
++-------+---------------------+--------+
+|1      |2023-01-01 10:00:00  |100     |
+|1      |2023-01-01 12:00:00  |150     |
+|1      |2023-01-01 14:00:00  |200     |
+|1      |2023-01-03 10:00:00  |300     |
+|1      |2023-01-03 11:00:00  |250     |
+|1      |2023-01-03 12:00:00  |180     |
++-------+---------------------+--------+
+
+Expected Output: Show rolling_sum_3 only when conditions met.
+```
+
+## 34. Cross-Table Data Reconciliation
+
+Compare two tables and identify mismatches, missing records, and data discrepancies.
+
+```
+Source Table:
++--------+--------+----------+--------+
+|order_id|cust_id |order_date|amount  |
++--------+--------+----------+--------+
+|1       |C1      |2023-01-01|100     |
+|2       |C2      |2023-01-02|200     |
+|3       |C3      |2023-01-03|150     |
++--------+--------+----------+--------+
+
+Target Table:
++--------+--------+----------+--------+
+|order_id|cust_id |order_date|amount  |
++--------+--------+----------+--------+
+|1       |C1      |2023-01-01|100     |
+|2       |C2      |2023-01-02|250     |
+|4       |C4      |2023-01-04|300     |
++--------+--------+----------+--------+
+
+Expected: Report missing in source, missing in target, and value mismatches.
+```
+
+## 35. Event Attribution - Last Touch vs First Touch
+
+Calculate revenue attribution using both first-touch and last-touch models.
+
+```
++-------+-----------+---------------------+--------+
+|user_id|channel    |timestamp            |revenue |
++-------+-----------+---------------------+--------+
+|1      |Google     |2023-01-01 10:00:00  |NULL    |
+|1      |Facebook   |2023-01-02 11:00:00  |NULL    |
+|1      |Email      |2023-01-03 12:00:00  |500     |
+|2      |Instagram  |2023-01-01 09:00:00  |NULL    |
+|2      |Google     |2023-01-01 10:00:00  |300     |
++-------+-----------+---------------------+--------+
+
+Expected Output:
++----------+-------------------+------------------+
+|channel   |first_touch_revenue|last_touch_revenue|
++----------+-------------------+------------------+
+|Google    |300                |0                 |
+|Email     |0                  |500               |
+|Facebook  |0                  |0                 |
+|Instagram |0                  |0                 |
++----------+-------------------+------------------+
+```
+
+## 36. Graph - Friend of Friend Recommendations
+
+Find potential friend recommendations (friends of friends who are not direct friends).
+
+```
++-------+---------+
+|user_id|friend_id|
++-------+---------+
+|1      |2        |
+|1      |3        |
+|2      |4        |
+|2      |5        |
+|3      |5        |
+|3      |6        |
+|4      |7        |
++-------+---------+
+
+Expected Output for user_id=1:
++-------+------------------+-------------+
+|user_id|recommendation_id |mutual_friends|
++-------+------------------+-------------+
+|1      |5                 |2            |
+|1      |6                 |1            |
+|1      |4                 |1            |
++-------+------------------+-------------+
+```
+
+## 37. Percentile Rank and Binning
+
+Classify customers into segments (Bronze/Silver/Gold/Platinum) based on percentile ranks.
+
+```
++-----------+-------------+
+|customer_id|total_spent  |
++-----------+-------------+
+|1          |10000        |
+|2          |25000        |
+|3          |5000         |
+|4          |50000        |
+|5          |15000        |
+|6          |35000        |
+|7          |8000         |
++-----------+-------------+
+
+Expected Output:
++-----------+-------------+----------+----------+
+|customer_id|total_spent  |percentile|segment   |
++-----------+-------------+----------+----------+
+|4          |50000        |100       |Platinum  |
+|6          |35000        |85.7      |Gold      |
+|2          |25000        |71.4      |Gold      |
+...
++----------+-------------+----------+----------+
+Rules: Platinum(>90%), Gold(75-90%), Silver(50-75%), Bronze(<50%)
+```
+
+## 38. Change Data Capture (CDC) Processing
+
+Process CDC logs to reconstruct current state of records and maintain audit history.
+
+```
++--------+--------+-----+----------+---------------------+-----------+
+|order_id|cust_id |qty  |amount    |cdc_timestamp        |operation  |
++--------+--------+-----+----------+---------------------+-----------+
+|1       |C1      |5    |500       |2023-01-01 10:00:00  |INSERT     |
+|1       |C1      |7    |700       |2023-01-02 11:00:00  |UPDATE     |
+|2       |C2      |3    |300       |2023-01-01 12:00:00  |INSERT     |
+|1       |C1      |NULL |NULL      |2023-01-03 09:00:00  |DELETE     |
+|2       |C2      |5    |500       |2023-01-02 14:00:00  |UPDATE     |
++--------+--------+-----+----------+---------------------+-----------+
+
+Expected Current State:
++--------+--------+-----+-------+----------+
+|order_id|cust_id |qty  |amount |is_active |
++--------+--------+-----+-------+----------+
+|2       |C2      |5    |500    |true      |
++--------+--------+-----+-------+----------+
+```
+
+## 39. Complex Deduplication with Priority
+
+Remove duplicates keeping the record with highest priority based on multiple criteria.
+
+```
++------+--------+-------+------------+--------+-------------+
+|rec_id|cust_id |name   |source      |quality |last_updated |
++------+--------+-------+------------+--------+-------------+
+|1     |C1      |John   |Manual      |High    |2023-01-01   |
+|2     |C1      |Jon    |API         |Medium  |2023-01-05   |
+|3     |C1      |John D |Database    |High    |2023-01-03   |
+|4     |C2      |Alice  |Manual      |Low     |2023-01-02   |
++------+--------+-------+------------+--------+-------------+
+
+Priority Rules:
+1. Highest quality (High > Medium > Low)
+2. Most recent last_updated
+3. Source priority (Manual > Database > API)
+```
+
+## 40. Time Series Forecasting Preparation
+
+Prepare data for time series forecasting with lag features and rolling statistics.
+
+```
++------------+-------+
+|date        |sales  |
++------------+-------+
+|2023-01-01  |100    |
+|2023-01-02  |120    |
+|2023-01-03  |110    |
+|2023-01-04  |130    |
+|2023-01-05  |125    |
+|2023-01-06  |140    |
+|2023-01-07  |135    |
++------------+-------+
+
+Expected Output with lag features:
++------------+-------+------+------+------+-----------+-----------+
+|date        |sales  |lag_1 |lag_2 |lag_3 |rolling_avg|rolling_std|
++------------+-------+------+------+------+-----------+-----------+
+|2023-01-04  |130    |110   |120   |100   |110        |12.9       |
+|2023-01-05  |125    |130   |110   |120   |116.7      |10.4       |
+...
++------------+-------+------+------+------+-----------+-----------+
+```
+
+## 41. Multi-Dimensional Data Cube
+
+Create a data cube with all possible aggregation combinations (CUBE operation).
+
+```
++------+--------+-------+-------+
+|year  |quarter |region |sales  |
++------+--------+-------+-------+
+|2023  |Q1      |East   |1000   |
+|2023  |Q1      |West   |800    |
+|2023  |Q2      |East   |1200   |
++------+--------+-------+-------+
+
+Expected: Show totals for all combinations of year, quarter, region including grand totals.
+```
+
+## 42. Find Overlapping Time Intervals
+
+Identify overlapping booking/reservation periods for the same resource.
+
+```
++-----------+----------+---------------------+---------------------+
+|booking_id |room_id   |check_in             |check_out            |
++-----------+----------+---------------------+---------------------+
+|B1         |R1        |2023-01-01 14:00:00  |2023-01-03 11:00:00  |
+|B2         |R1        |2023-01-02 15:00:00  |2023-01-04 10:00:00  |
+|B3         |R1        |2023-01-05 14:00:00  |2023-01-07 11:00:00  |
+|B4         |R2        |2023-01-01 14:00:00  |2023-01-03 11:00:00  |
++-----------+----------+---------------------+---------------------+
+
+Expected: Identify B1 and B2 as overlapping for R1.
+```
+
+## 43. Custom Aggregate Function - Mode Calculation
+
+Find the most frequently occurring value (mode) for each group.
+
+```
++-----------+--------+
+|product_id |rating  |
++-----------+--------+
+|101        |5       |
+|101        |4       |
+|101        |5       |
+|101        |5       |
+|101        |3       |
+|102        |4       |
+|102        |4       |
+|102        |3       |
++-----------+--------+
+
+Expected Output:
++-----------+-----------+-----------+
+|product_id |mode_rating|frequency  |
++-----------+-----------+-----------+
+|101        |5          |3          |
+|102        |4          |2          |
++-----------+-----------+-----------+
+```
+
+## 44. Calculate Churn Rate by Cohort
+
+Calculate monthly churn rate for customer cohorts based on signup month.
+
+```
++-----------+-------------+---------------+
+|customer_id|signup_date  |last_active_dt |
++-----------+-------------+---------------+
+|1          |2023-01-15   |2023-04-20     |
+|2          |2023-01-20   |2023-01-25     |
+|3          |2023-02-10   |2023-05-15     |
+|4          |2023-02-15   |2023-02-28     |
++-----------+-------------+---------------+
+
+Expected: Monthly churn rate per signup cohort with definition: 
+churned if no activity for 30+ days from last_active_dt.
+```
+
+## 45. Geospatial Distance Calculation
+
+Calculate distance between coordinates and find nearest locations.
+
+```
+Stores:
++--------+-------+-----------+
+|store_id|lat    |lon        |
++--------+-------+-----------+
+|S1      |40.7128|-74.0060   |
+|S2      |34.0522|-118.2437  |
+|S3      |41.8781|-87.6298   |
++--------+-------+-----------+
+
+Customers:
++-----------+-------+-----------+
+|customer_id|lat    |lon        |
++-----------+-------+-----------+
+|C1         |40.7589|-73.9851   |
+|C2         |34.0489|-118.2518  |
++-----------+-------+-----------+
+
+Expected: Find nearest store for each customer with distance in miles.
+```
+
+These questions cover advanced analytical patterns, complex transformations, graph operations, geospatial analysis, and real-world data engineering scenarios commonly encountered in interviews.
+
+Sirichandana-10713701_LTIMPG: More pyspark questions from medium level covering various interview level questions for interview preparation
+
+GitHub Copilot: # Medium Level PySpark Interview Questions
+
+## 46. Remove Duplicate Rows Based on Subset of Columns
+
+Remove duplicate records keeping the first occurrence based on specific columns.
+
+```
++------+--------+-------+-----+------------+
+|emp_id|name    |dept   |age  |join_date   |
++------+--------+-------+-----+------------+
+|1     |Alice   |IT     |30   |2020-01-01  |
+|2     |Bob     |HR     |25   |2021-01-01  |
+|1     |Alice   |IT     |31   |2020-01-01  |
+|3     |Charlie |IT     |28   |2022-01-01  |
+|2     |Bob     |HR     |25   |2021-01-01  |
++------+--------+-------+-----+------------+
+
+Remove duplicates based on emp_id and name, keep first occurrence.
+
+Expected Output:
++------+--------+-------+-----+------------+
+|emp_id|name    |dept   |age  |join_date   |
++------+--------+-------+-----+------------+
+|1     |Alice   |IT     |30   |2020-01-01  |
+|2     |Bob     |HR     |25   |2021-01-01  |
+|3     |Charlie |IT     |28   |2022-01-01  |
++------+--------+-------+-----+------------+
+```
+
+## 47. Calculate Running Difference
+
+Calculate the difference between current and previous row values.
+
+```
++----------+------------+-------+
+|product_id|date        |price  |
++----------+------------+-------+
+|101       |2023-01-01  |100    |
+|101       |2023-01-02  |105    |
+|101       |2023-01-03  |102    |
+|101       |2023-01-04  |110    |
+|102       |2023-01-01  |50     |
+|102       |2023-01-02  |52     |
++----------+------------+-------+
+
+Expected Output:
++----------+------------+-------+-------------+
+|product_id|date        |price  |price_change |
++----------+------------+-------+-------------+
+|101       |2023-01-01  |100    |NULL         |
+|101       |2023-01-02  |105    |5            |
+|101       |2023-01-03  |102    |-3           |
+|101       |2023-01-04  |110    |8            |
+|102       |2023-01-01  |50     |NULL         |
+|102       |2023-01-02  |52     |2            |
++----------+------------+-------+-------------+
+```
+
+## 48. Union Two DataFrames with Different Schemas
+
+Combine two DataFrames with different columns, filling missing columns with NULL.
+
+```
+DataFrame 1:
++------+--------+-----+
+|emp_id|name    |dept |
++------+--------+-----+
+|1     |Alice   |IT   |
+|2     |Bob     |HR   |
++------+--------+-----+
+
+DataFrame 2:
++------+--------+--------+
+|emp_id|name    |salary  |
++------+--------+--------+
+|3     |Charlie |75000   |
+|4     |David   |80000   |
++------+--------+--------+
+
+Expected Output:
++------+--------+-----+--------+
+|emp_id|name    |dept |salary  |
++------+--------+-----+--------+
+|1     |Alice   |IT   |NULL    |
+|2     |Bob     |HR   |NULL    |
+|3     |Charlie |NULL |75000   |
+|4     |David   |NULL |80000   |
++------+--------+-----+--------+
+```
+
+## 49. Filter Rows Using Multiple Conditions
+
+Filter data based on complex AND/OR conditions.
+
+```
++------+--------+-----+--------+------------+
+|emp_id|name    |dept |salary  |join_date   |
++------+--------+-----+--------+------------+
+|1     |Alice   |IT   |80000   |2020-01-01  |
+|2     |Bob     |HR   |60000   |2021-06-15  |
+|3     |Charlie |IT   |90000   |2019-03-20  |
+|4     |David   |Sales|70000   |2022-01-10  |
+|5     |Eve     |IT   |75000   |2021-11-05  |
++------+--------+-----+--------+------------+
+
+Filter: (dept = 'IT' AND salary > 75000) OR (join_date > '2021-01-01')
+
+Expected Output:
++------+--------+-----+--------+------------+
+|emp_id|name    |dept |salary  |join_date   |
++------+--------+-----+--------+------------+
+|1     |Alice   |IT   |80000   |2020-01-01  |
+|2     |Bob     |HR   |60000   |2021-06-15  |
+|3     |Charlie |IT   |90000   |2019-03-20  |
+|4     |David   |Sales|70000   |2022-01-10  |
+|5     |Eve     |IT   |75000   |2021-11-05  |
++------+--------+-----+--------+------------+
+```
+
+## 50. Convert Column Data Types
+
+Convert string dates to date type, string numbers to integers, etc.
+
+```
++------+--------+------------+--------+
+|emp_id|name    |join_date   |salary  |
++------+--------+------------+--------+
+|1     |Alice   |2020-01-01  |80000   |
+|2     |Bob     |2021-06-15  |60000   |
+|3     |Charlie |2019-03-20  |90000   |
++------+--------+------------+--------+
+
+Current types: all columns are StringType
+Convert: join_date to DateType, salary to IntegerType
+```
+
+## 51. Handle Missing Values - Fill with Different Strategies
+
+Fill missing values using different strategies per column.
+
+```
++------+--------+-----+--------+-----+
+|emp_id|name    |dept |salary  |age  |
++------+--------+-----+--------+-----+
+|1     |Alice   |IT   |80000   |30   |
+|2     |Bob     |NULL |60000   |NULL |
+|3     |Charlie |IT   |NULL    |28   |
+|4     |NULL    |HR   |70000   |35   |
+|5     |Eve     |NULL |75000   |NULL |
++------+--------+-----+--------+-----+
+
+Fill dept with "Unknown", salary with average, age with median, name with "Anonymous"
+```
+
+## 52. Group By Multiple Columns
+
+Aggregate data grouped by multiple columns.
+
+```
++------+--------+-------+--------+
+|year  |quarter |region |sales   |
++------+--------+-------+--------+
+|2023  |Q1      |East   |10000   |
+|2023  |Q1      |West   |8000    |
+|2023  |Q2      |East   |12000   |
+|2023  |Q2      |West   |9000    |
+|2024  |Q1      |East   |11000   |
++------+--------+-------+--------+
+
+Expected Output: Total sales by year and quarter
++------+--------+------------+
+|year  |quarter |total_sales |
++------+--------+------------+
+|2023  |Q1      |18000       |
+|2023  |Q2      |21000       |
+|2024  |Q1      |11000       |
++------+--------+------------+
+```
+
+## 53. Conditional Column Creation (CASE WHEN)
+
+Create new column based on multiple conditions.
+
+```
++------+--------+--------+
+|emp_id|name    |salary  |
++------+--------+--------+
+|1     |Alice   |35000   |
+|2     |Bob     |60000   |
+|3     |Charlie |95000   |
+|4     |David   |120000  |
++------+--------+--------+
+
+Create salary_grade column:
+- 'Junior' if salary < 50000
+- 'Mid' if salary between 50000-80000
+- 'Senior' if salary between 80001-100000
+- 'Lead' if salary > 100000
+
+Expected Output:
++------+--------+--------+-------------+
+|emp_id|name    |salary  |salary_grade |
++------+--------+--------+-------------+
+|1     |Alice   |35000   |Junior       |
+|2     |Bob     |60000   |Mid          |
+|3     |Charlie |95000   |Senior       |
+|4     |David   |120000  |Lead         |
++------+--------+--------+-------------+
+```
+
+## 54. String Operations - Split and Extract
+
+Split comma-separated values and extract specific elements.
+
+```
++------+--------+-------------------+
+|emp_id|name    |skills             |
++------+--------+-------------------+
+|1     |Alice   |Python,SQL,Spark   |
+|2     |Bob     |Java,Kafka         |
+|3     |Charlie |Python,Java,AWS,SQL|
++------+--------+-------------------+
+
+Expected Output 1: Split into array
++------+--------+----------------------+
+|emp_id|name    |skills_array          |
++------+--------+----------------------+
+|1     |Alice   |[Python, SQL, Spark]  |
+|2     |Bob     |[Java, Kafka]         |
+|3     |Charlie |[Python,Java,AWS,SQL] |
++------+--------+----------------------+
+
+Expected Output 2: Extract first skill
++------+--------+-------------+
+|emp_id|name    |primary_skill|
++------+--------+-------------+
+|1     |Alice   |Python       |
+|2     |Bob     |Java         |
+|3     |Charlie |Python       |
++------+--------+-------------+
+```
+
+## 55. Date Calculations
+
+Calculate age, date differences, add/subtract days.
+
+```
++------+--------+------------+
+|emp_id|name    |birth_date  |
++------+--------+------------+
+|1     |Alice   |1990-05-15  |
+|2     |Bob     |1985-08-20  |
+|3     |Charlie |1992-12-10  |
++------+--------+------------+
+
+Calculate:
+1. Age as of today
+2. Days until next birthday
+3. Birth year
+4. Day of week born
+
+Expected Output:
++------+--------+------------+-----+---------------+-----------+-----------+
+|emp_id|name    |birth_date  |age  |days_to_bday   |birth_year |day_of_week|
++------+--------+------------+-----+---------------+-----------+-----------+
+|1     |Alice   |1990-05-15  |34   |187            |1990       |Tuesday    |
+|2     |Bob     |1985-08-20  |39   |284            |1985       |Tuesday    |
+|3     |Charlie |1992-12-10  |32   |31             |1992       |Thursday   |
++------+--------+------------+-----+---------------+-----------+-----------+
+```
+
+## 56. Rank Without Gaps (DENSE_RANK)
+
+Rank employees by salary within each department without gaps in ranking.
+
+```
++------+--------+-----+--------+
+|emp_id|name    |dept |salary  |
++------+--------+-----+--------+
+|1     |Alice   |IT   |80000   |
+|2     |Bob     |IT   |90000   |
+|3     |Charlie |IT   |90000   |
+|4     |David   |HR   |70000   |
+|5     |Eve     |HR   |75000   |
+|6     |Frank   |IT   |85000   |
++------+--------+-----+--------+
+
+Expected Output:
++------+--------+-----+--------+------+
+|emp_id|name    |dept |salary  |rank  |
++------+--------+-----+--------+------+
+|2     |Bob     |IT   |90000   |1     |
+|3     |Charlie |IT   |90000   |1     |
+|6     |Frank   |IT   |85000   |2     |
+|1     |Alice   |IT   |80000   |3     |
+|5     |Eve     |HR   |75000   |1     |
+|4     |David   |HR   |70000   |2     |
++------+--------+-----+--------+------+
+```
+
+## 57. Calculate Percentage of Total
+
+Calculate each employee's salary as percentage of department total.
+
+```
++------+--------+-----+--------+
+|emp_id|name    |dept |salary  |
++------+--------+-----+--------+
+|1     |Alice   |IT   |80000   |
+|2     |Bob     |IT   |90000   |
+|3     |Charlie |IT   |85000   |
+|4     |David   |HR   |70000   |
+|5     |Eve     |HR   |75000   |
++------+--------+-----+--------+
+
+Expected Output:
++------+--------+-----+--------+----------------+
+|emp_id|name    |dept |salary  |pct_of_dept(%)  |
++------+--------+-----+--------+----------------+
+|1     |Alice   |IT   |80000   |31.37           |
+|2     |Bob     |IT   |90000   |35.29           |
+|3     |Charlie |IT   |85000   |33.33           |
+|4     |David   |HR   |70000   |48.28           |
+|5     |Eve     |HR   |75000   |51.72           |
++------+--------+-----+--------+----------------+
+```
+
+## 58. Self Join - Find Employees in Same Department
+
+Find all pairs of employees working in the same department.
+
+```
++------+--------+-----+
+|emp_id|name    |dept |
++------+--------+-----+
+|1     |Alice   |IT   |
+|2     |Bob     |IT   |
+|3     |Charlie |IT   |
+|4     |David   |HR   |
+|5     |Eve     |HR   |
++------+--------+-----+
+
+Expected Output (excluding self-pairs):
++------+--------+-----+------+--------+
+|emp_1 |name_1  |dept |emp_2 |name_2  |
++------+--------+-----+------+--------+
+|1     |Alice   |IT   |2     |Bob     |
+|1     |Alice   |IT   |3     |Charlie |
+|2     |Bob     |IT   |3     |Charlie |
+|4     |David   |HR   |5     |Eve     |
++------+--------+-----+------+--------+
+```
+
+## 59. Replace Values in Column
+
+Replace specific values in a column with new values.
+
+```
++------+--------+--------+
+|emp_id|name    |status  |
++------+--------+--------+
+|1     |Alice   |A       |
+|2     |Bob     |I       |
+|3     |Charlie |A       |
+|4     |David   |T       |
+|5     |Eve     |I       |
++------+--------+--------+
+
+Replace: A -> Active, I -> Inactive, T -> Terminated
+
+Expected Output:
++------+--------+-----------+
+|emp_id|name    |status     |
++------+--------+-----------+
+|1     |Alice   |Active     |
+|2     |Bob     |Inactive   |
+|3     |Charlie |Active     |
+|4     |David   |Terminated |
+|5     |Eve     |Inactive   |
++------+--------+-----------+
+```
+
+## 60. Add Row Number
+
+Add a sequential row number to each row.
+
+```
++------+--------+--------+
+|emp_id|name    |salary  |
++------+--------+--------+
+|1     |Alice   |80000   |
+|2     |Bob     |90000   |
+|3     |Charlie |85000   |
++------+--------+--------+
+
+Expected Output:
++----------+------+--------+--------+
+|row_number|emp_id|name    |salary  |
++----------+------+--------+--------+
+|1         |1     |Alice   |80000   |
+|2         |2     |Bob     |90000   |
+|3         |3     |Charlie |85000   |
++----------+------+--------+--------+
+```
+
+## 61. Filter Top N Records Per Group
+
+Get top 3 highest paid employees from each department.
+
+```
++------+--------+-------+--------+
+|emp_id|name    |dept   |salary  |
++------+--------+-------+--------+
+|1     |Alice   |IT     |80000   |
+|2     |Bob     |IT     |90000   |
+|3     |Charlie |IT     |85000   |
+|4     |David   |IT     |75000   |
+|5     |Eve     |HR     |70000   |
+|6     |Frank   |HR     |75000   |
+|7     |Grace   |HR     |72000   |
+|8     |Henry   |HR     |68000   |
++------+--------+-------+--------+
+
+Expected Output: Top 3 from each dept
++------+--------+-------+--------+
+|emp_id|name    |dept   |salary  |
++------+--------+-------+--------+
+|2     |Bob     |IT     |90000   |
+|3     |Charlie |IT     |85000   |
+|1     |Alice   |IT     |80000   |
+|6     |Frank   |HR     |75000   |
+|7     |Grace   |HR     |72000   |
+|5     |Eve     |HR     |70000   |
++------+--------+-------+--------+
+```
+
+## 62. Concat Multiple Columns
+
+Concatenate multiple columns with separator.
+
+```
++------+----------+-----------+
+|emp_id|first_name|last_name  |
++------+----------+-----------+
+|1     |Alice     |Smith      |
+|2     |Bob       |Johnson    |
+|3     |Charlie   |Williams   |
++------+----------+-----------+
+
+Expected Output:
++------+----------+-----------+---------------+
+|emp_id|first_name|last_name  |full_name      |
++------+----------+-----------+---------------+
+|1     |Alice     |Smith      |Alice Smith    |
+|2     |Bob       |Johnson    |Bob Johnson    |
+|3     |Charlie   |Williams   |Charlie Williams|
++------+----------+-----------+---------------+
+```
+
+## 63. Count Distinct Values Per Group
+
+Count unique values in a column per group.
+
+```
++--------+----------+
+|dept    |skill     |
++--------+----------+
+|IT      |Python    |
+|IT      |SQL       |
+|IT      |Python    |
+|HR      |Excel     |
+|HR      |Excel     |
+|IT      |Java      |
++--------+----------+
+
+Expected Output:
++--------+------------------+
+|dept    |unique_skill_count|
++--------+------------------+
+|IT      |3                 |
+|HR      |1                 |
++--------+------------------+
+```
+
+## 64. Find Records Not in Another DataFrame
+
+Find employees in df1 who are not in df2 (anti-join).
+
+```
+DataFrame 1 (All Employees):
++------+--------+
+|emp_id|name    |
++------+--------+
+|1     |Alice   |
+|2     |Bob     |
+|3     |Charlie |
+|4     |David   |
++------+--------+
+
+DataFrame 2 (Active Employees):
++------+--------+
+|emp_id|name    |
++------+--------+
+|1     |Alice   |
+|3     |Charlie |
++------+--------+
+
+Expected Output (Inactive):
++------+--------+
+|emp_id|name    |
++------+--------+
+|2     |Bob     |
+|4     |David   |
++------+--------+
+```
+
+## 65. Calculate Cumulative Count
+
+Calculate cumulative count of records.
+
+```
++----------+------------+-------+
+|product_id|date        |sales  |
++----------+------------+-------+
+|101       |2023-01-01  |100    |
+|101       |2023-01-02  |150    |
+|101       |2023-01-03  |120    |
+|102       |2023-01-01  |80     |
+|102       |2023-01-02  |90     |
++----------+------------+-------+
+
+Expected Output:
++----------+------------+-------+----------------+
+|product_id|date        |sales  |cumulative_count|
++----------+------------+-------+----------------+
+|101       |2023-01-01  |100    |1               |
+|101       |2023-01-02  |150    |2               |
+|101       |2023-01-03  |120    |3               |
+|102       |2023-01-01  |80     |1               |
+|102       |2023-01-02  |90     |2               |
++----------+------------+-------+----------------+
+```
+
+## 66. Broadcast Join
+
+Join a small lookup table with large table efficiently.
+
+```
+Large Table (Sales):
++--------+----------+-------+
+|sale_id |product_id|amount |
++--------+----------+-------+
+|1       |101       |500    |
+|2       |102       |300    |
+|3       |101       |700    |
++--------+----------+-------+
+
+Small Table (Products):
++----------+-------------+
+|product_id|product_name |
++----------+-------------+
+|101       |Laptop       |
+|102       |Mouse        |
++----------+-------------+
+
+Expected Output:
++--------+----------+-------+-------------+
+|sale_id |product_id|amount |product_name |
++--------+----------+-------+-------------+
+|1       |101       |500    |Laptop       |
+|2       |102       |300    |Mouse        |
+|3       |101       |700    |Laptop       |
++--------+----------+-------+-------------+
+```
+
+## 67. Explode Array Column
+
+Convert array column into separate rows.
+
+```
++------+--------+----------------------------+
+|emp_id|name    |skills                      |
++------+--------+----------------------------+
+|1     |Alice   |[Python, SQL, Spark]        |
+|2     |Bob     |[Java, Kafka]               |
+|3     |Charlie |[Python, Java, AWS]         |
++------+--------+----------------------------+
+
+Expected Output:
++------+--------+--------+
+|emp_id|name    |skill   |
++------+--------+--------+
+|1     |Alice   |Python  |
+|1     |Alice   |SQL     |
+|1     |Alice   |Spark   |
+|2     |Bob     |Java    |
+|2     |Bob     |Kafka   |
+|3     |Charlie |Python  |
+|3     |Charlie |Java    |
+|3     |Charlie |AWS     |
++------+--------+--------+
+```
+
+## 68. Collect List/Set Aggregation
+
+Aggregate multiple rows into array/list.
+
+```
++------+--------+
+|dept  |name    |
++------+--------+
+|IT    |Alice   |
+|IT    |Bob     |
+|IT    |Charlie |
+|HR    |David   |
+|HR    |Eve     |
++------+--------+
+
+Expected Output:
++------+---------------------------+
+|dept  |employees                  |
++------+---------------------------+
+|IT    |[Alice, Bob, Charlie]      |
+|HR    |[David, Eve]               |
++------+---------------------------+
+```
+
+## 69. First and Last Value in Window
+
+Get first and last salary for each employee in sorted order by date.
+
+```
++------+--------+------------+--------+
+|emp_id|name    |date        |salary  |
++------+--------+------------+--------+
+|1     |Alice   |2023-01-01  |70000   |
+|1     |Alice   |2023-06-01  |75000   |
+|1     |Alice   |2023-12-01  |80000   |
+|2     |Bob     |2023-01-01  |65000   |
+|2     |Bob     |2023-07-01  |70000   |
++------+--------+------------+--------+
+
+Expected Output:
++------+--------+-------------+------------+
+|emp_id|name    |first_salary |last_salary |
++------+--------+-------------+------------+
+|1     |Alice   |70000        |80000       |
+|2     |Bob     |65000        |70000       |
++------+--------+-------------+------------+
+```
+
+## 70. Null Handling in Aggregations
+
+Count records, including/excluding nulls.
+
+```
++------+--------+-----+--------+
+|emp_id|name    |dept |salary  |
++------+--------+-----+--------+
+|1     |Alice   |IT   |80000   |
+|2     |Bob     |NULL |60000   |
+|3     |Charlie |IT   |NULL    |
+|4     |David   |HR   |70000   |
+|5     |Eve     |NULL |NULL    |
++------+--------+-----+--------+
+
+Expected Output:
++------------+-----------------+-------------------+
+|total_count |non_null_dept    |non_null_salary    |
++------------+-----------------+-------------------+
+|5           |3                |3                  |
++------------+-----------------+-------------------+
+```
+
+These medium-level questions cover fundamental PySpark operations commonly asked in interviews, including joins, aggregations, window functions, data cleaning, and transformations.
+
+Sirichandana-10713701_LTIMPG: more questions please
+
+GitHub Copilot: # More Medium Level PySpark Interview Questions
+
+## 71. Find Nth Highest Value Per Group
+
+Find the 3rd highest salary in each department.
+
+```
++------+--------+-------+--------+
+|emp_id|name    |dept   |salary  |
++------+--------+-------+--------+
+|1     |Alice   |IT     |80000   |
+|2     |Bob     |IT     |90000   |
+|3     |Charlie |IT     |85000   |
+|4     |David   |IT     |95000   |
+|5     |Eve     |IT     |70000   |
+|6     |Frank   |HR     |75000   |
+|7     |Grace   |HR     |72000   |
+|8     |Henry   |HR     |78000   |
+|9     |Iris    |HR     |80000   |
++------+--------+-------+--------+
+
+Expected Output: 3rd highest salary per dept
++-------+---------------+
+|dept   |third_highest  |
++-------+---------------+
+|IT     |85000          |
+|HR     |75000          |
++-------+---------------+
+```
+
+## 72. Calculate Age Groups/Bins
+
+Categorize ages into groups (buckets).
+
+```
++------+--------+-----+
+|emp_id|name    |age  |
++------+--------+-----+
+|1     |Alice   |25   |
+|2     |Bob     |32   |
+|3     |Charlie |45   |
+|4     |David   |28   |
+|5     |Eve     |52   |
+|6     |Frank   |38   |
+|7     |Grace   |29   |
++------+--------+-----+
+
+Create age groups: 20-30, 31-40, 41-50, 51+
+
+Expected Output:
++------+--------+-----+-----------+
+|emp_id|name    |age  |age_group  |
++------+--------+-----+-----------+
+|1     |Alice   |25   |20-30      |
+|2     |Bob     |32   |31-40      |
+|3     |Charlie |45   |41-50      |
+|4     |David   |28   |20-30      |
+|5     |Eve     |52   |51+        |
+|6     |Frank   |38   |31-40      |
+|7     |Grace   |29   |20-30      |
++------+--------+-----+-----------+
+```
+
+## 73. Calculate Median Value Per Group
+
+Calculate median salary for each department.
+
+```
++------+--------+-------+--------+
+|emp_id|name    |dept   |salary  |
++------+--------+-------+--------+
+|1     |Alice   |IT     |80000   |
+|2     |Bob     |IT     |90000   |
+|3     |Charlie |IT     |85000   |
+|4     |David   |IT     |95000   |
+|5     |Eve     |IT     |70000   |
+|6     |Frank   |HR     |75000   |
+|7     |Grace   |HR     |72000   |
+|8     |Henry   |HR     |78000   |
++------+--------+-------+--------+
+
+Expected Output:
++-------+--------------+
+|dept   |median_salary |
++-------+--------------+
+|IT     |85000         |
+|HR     |75000         |
++-------+--------------+
+```
+
+## 74. Extract Year, Month, Day from Date
+
+Extract date components into separate columns.
+
+```
++--------+---------------------+-------+
+|order_id|order_timestamp      |amount |
++--------+---------------------+-------+
+|1       |2023-06-15 14:30:00  |100    |
+|2       |2023-06-20 09:15:00  |200    |
+|3       |2023-07-05 18:45:00  |150    |
+|4       |2023-07-12 11:20:00  |300    |
++--------+---------------------+-------+
+
+Expected Output:
++--------+---------------------+-------+------+-------+-----+------+--------+
+|order_id|order_timestamp      |amount |year  |month  |day  |hour  |weekday |
++--------+---------------------+-------+------+-------+-----+------+--------+
+|1       |2023-06-15 14:30:00  |100    |2023  |6      |15   |14    |Thursday|
+|2       |2023-06-20 09:15:00  |200    |2023  |6      |20   |9     |Tuesday |
+|3       |2023-07-05 18:45:00  |150    |2023  |7      |5    |18    |Wednesday|
+|4       |2023-07-12 11:20:00  |300    |2023  |7      |12   |11    |Wednesday|
++--------+---------------------+-------+------+-------+-----+------+--------+
+```
+
+## 75. Percentage Change Calculation
+
+Calculate percentage change from previous value.
+
+```
++----------+------------+-------+
+|product_id|month       |sales  |
++----------+------------+-------+
+|101       |2023-01     |10000  |
+|101       |2023-02     |12000  |
+|101       |2023-03     |11000  |
+|101       |2023-04     |13000  |
+|102       |2023-01     |5000   |
+|102       |2023-02     |5500   |
++----------+------------+-------+
+
+Expected Output:
++----------+------------+-------+----------------+
+|product_id|month       |sales  |pct_change      |
++----------+------------+-------+----------------+
+|101       |2023-01     |10000  |NULL            |
+|101       |2023-02     |12000  |20.0            |
+|101       |2023-03     |11000  |-8.33           |
+|101       |2023-04     |13000  |18.18           |
+|102       |2023-01     |5000   |NULL            |
+|102       |2023-02     |5500   |10.0            |
++----------+------------+-------+----------------+
+```
+
+## 76. Trim and Clean String Data
+
+Remove leading/trailing spaces, convert to proper case.
+
+```
++------+-------------+--------+
+|emp_id|name         |dept    |
++------+-------------+--------+
+|1     |  alice      | IT     |
+|2     |BOB          |hr      |
+|3     | Charlie     |  Sales |
+|4     |  DAVID      |IT      |
++------+-------------+--------+
+
+Expected Output:
++------+--------+--------+
+|emp_id|name    |dept    |
++------+--------+--------+
+|1     |Alice   |IT      |
+|2     |Bob     |HR      |
+|3     |Charlie |Sales   |
+|4     |David   |IT      |
++------+--------+--------+
+```
+
+## 77. Calculate Total and Subtotals (ROLLUP)
+
+Generate subtotals for hierarchical grouping.
+
+```
++------+--------+-------+-------+
+|year  |quarter |region |sales  |
++------+--------+-------+-------+
+|2023  |Q1      |East   |1000   |
+|2023  |Q1      |West   |800    |
+|2023  |Q2      |East   |1200   |
+|2023  |Q2      |West   |900    |
++------+--------+-------+-------+
+
+Expected Output with subtotals:
++------+--------+-------+-------+
+|year  |quarter |region |sales  |
++------+--------+-------+-------+
+|2023  |Q1      |East   |1000   |
+|2023  |Q1      |West   |800    |
+|2023  |Q1      |NULL   |1800   | <- Quarter subtotal
+|2023  |Q2      |East   |1200   |
+|2023  |Q2      |West   |900    |
+|2023  |Q2      |NULL   |2100   | <- Quarter subtotal
+|2023  |NULL    |NULL   |3900   | <- Year total
++------+--------+-------+-------+
+```
+
+## 78. Left Anti Join
+
+Find records in left table that don't have matches in right table.
+
+```
+Customers:
++-----------+--------+
+|customer_id|name    |
++-----------+--------+
+|1          |Alice   |
+|2          |Bob     |
+|3          |Charlie |
+|4          |David   |
++-----------+--------+
+
+Orders:
++-----------+--------+
+|customer_id|order_id|
++-----------+--------+
+|1          |O1      |
+|2          |O2      |
+|1          |O3      |
++-----------+--------+
+
+Expected Output: Customers with no orders
++-----------+--------+
+|customer_id|name    |
++-----------+--------+
+|3          |Charlie |
+|4          |David   |
++-----------+--------+
+```
+
+## 79. Sample Data - Random Sampling
+
+Get a random sample of records.
+
+```
++------+--------+-----+--------+
+|emp_id|name    |dept |salary  |
++------+--------+-----+--------+
+|1     |Alice   |IT   |80000   |
+|2     |Bob     |HR   |60000   |
+|3     |Charlie |IT   |90000   |
+|4     |David   |Sales|70000   |
+|5     |Eve     |IT   |75000   |
+|6     |Frank   |HR   |65000   |
+|7     |Grace   |Sales|72000   |
+|8     |Henry   |IT   |85000   |
+|9     |Iris    |HR   |68000   |
+|10    |Jack    |Sales|74000   |
++------+--------+-----+--------+
+
+Get 30% random sample with seed for reproducibility
+Get 5 random records
+Get stratified sample (same proportion from each dept)
+```
+
+## 80. Calculate Standard Deviation and Variance
+
+Calculate statistical measures per group.
+
+```
++-------+--------+-------+
+|dept   |emp_id  |salary |
++-------+--------+-------+
+|IT     |1       |80000  |
+|IT     |2       |90000  |
+|IT     |3       |85000  |
+|IT     |4       |95000  |
+|HR     |5       |70000  |
+|HR     |6       |75000  |
+|HR     |7       |72000  |
++-------+--------+-------+
+
+Expected Output:
++-------+----------+--------+-------------+----------+
+|dept   |avg_salary|std_dev |variance     |count     |
++-------+----------+--------+-------------+----------+
+|IT     |87500     |6454.97 |41666666.67  |4         |
+|HR     |72333.33  |2516.61 |6333333.33   |3         |
++-------+----------+--------+-------------+----------+
+```
+
+## 81. Coalesce - Return First Non-Null Value
+
+Select first non-null value from multiple columns.
+
+```
++------+--------+-------------+-------------+
+|emp_id|name    |phone_office |phone_mobile |
++------+--------+-------------+-------------+
+|1     |Alice   |123-456-7890 |NULL         |
+|2     |Bob     |NULL         |987-654-3210 |
+|3     |Charlie |NULL         |NULL         |
+|4     |David   |111-222-3333 |444-555-6666 |
++------+--------+-------------+-------------+
+
+Expected Output:
++------+--------+-------------+-------------+-------------+
+|emp_id|name    |phone_office |phone_mobile |primary_phone|
++------+--------+-------------+-------------+-------------+
+|1     |Alice   |123-456-7890 |NULL         |123-456-7890 |
+|2     |Bob     |NULL         |987-654-3210 |987-654-3210 |
+|3     |Charlie |NULL         |NULL         |NULL         |
+|4     |David   |111-222-3333 |444-555-6666 |111-222-3333 |
++------+--------+-------------+-------------+-------------+
+```
+
+## 82. Repartition and Coalesce
+
+Optimize partition size for performance.
+
+```
+Given a DataFrame with 100 partitions:
++------+--------+--------+
+|emp_id|name    |salary  |
++------+--------+--------+
+|1     |Alice   |80000   |
+...100k records...
++------+--------+--------+
+
+Tasks:
+1. Reduce to 10 partitions using coalesce
+2. Redistribute to 20 partitions using repartition
+3. Repartition by 'dept' column for downstream join
+4. Show partition sizes before and after
+```
+
+## 83. Rename Multiple Columns
+
+Rename multiple columns at once.
+
+```
++------+--------+-----+--------+------------+
+|emp_id|name    |dept |salary  |join_date   |
++------+--------+-----+--------+------------+
+|1     |Alice   |IT   |80000   |2020-01-01  |
+|2     |Bob     |HR   |60000   |2021-06-15  |
++------+--------+-----+--------+------------+
+
+Rename:
+emp_id -> employee_id
+name -> employee_name
+dept -> department
+join_date -> hire_date
+
+Expected Output:
++-----------+-------------+----------+--------+-----------+
+|employee_id|employee_name|department|salary  |hire_date  |
++-----------+-------------+----------+--------+-----------+
+|1          |Alice        |IT        |80000   |2020-01-01 |
+|2          |Bob          |HR        |60000   |2021-06-15 |
++-----------+-------------+----------+--------+-----------+
+```
+
+## 84. Cross Join (Cartesian Product)
+
+Create all combinations of two tables.
+
+```
+Colors:
++-------+
+|color  |
++-------+
+|Red    |
+|Blue   |
+|Green  |
++-------+
+
+Sizes:
++------+
+|size  |
++------+
+|Small |
+|Medium|
+|Large |
++------+
+
+Expected Output: All color-size combinations
++-------+------+
+|color  |size  |
++-------+------+
+|Red    |Small |
+|Red    |Medium|
+|Red    |Large |
+|Blue   |Small |
+|Blue   |Medium|
+|Blue   |Large |
+|Green  |Small |
+|Green  |Medium|
+|Green  |Large |
++-------+------+
+```
+
+## 85. Add Prefix/Suffix to Column Names
+
+Add prefix or suffix to all or specific columns.
+
+```
++------+--------+--------+
+|emp_id|name    |salary  |
++------+--------+--------+
+|1     |Alice   |80000   |
+|2     |Bob     |60000   |
++------+--------+--------+
+
+Add prefix "old_" to all columns
+
+Expected Output:
++----------+----------+------------+
+|old_emp_id|old_name  |old_salary  |
++----------+----------+------------+
+|1         |Alice     |80000       |
+|2         |Bob       |60000       |
++----------+----------+------------+
+```
+
+## 86. Convert Rows to Columns (Multiple Pivots)
+
+Transform rows into multiple column sets.
+
+```
++------+-------------+-------+
+|emp_id|metric_type  |value  |
++------+-------------+-------+
+|1     |salary       |80000  |
+|1     |bonus        |5000   |
+|1     |commission   |2000   |
+|2     |salary       |60000  |
+|2     |bonus        |3000   |
+|2     |commission   |1500   |
++------+-------------+-------+
+
+Expected Output:
++------+--------+-------+-----------+
+|emp_id|salary  |bonus  |commission |
++------+--------+-------+-----------+
+|1     |80000   |5000   |2000       |
+|2     |60000   |3000   |1500       |
++------+--------+-------+-----------+
+```
+
+## 87. Calculate Days Between Dates
+
+Calculate business days, weekends between two dates.
+
+```
++--------+------------+------------+
+|task_id |start_date  |end_date    |
++--------+------------+------------+
+|1       |2023-06-01  |2023-06-15  |
+|2       |2023-06-10  |2023-06-20  |
+|3       |2023-07-01  |2023-07-31  |
++--------+------------+------------+
+
+Expected Output:
++--------+------------+------------+----------+
+|task_id |start_date  |end_date    |total_days|
++--------+------------+------------+----------+
+|1       |2023-06-01  |2023-06-15  |14        |
+|2       |2023-06-10  |2023-06-20  |10        |
+|3       |2023-07-01  |2023-07-31  |30        |
++--------+------------+------------+----------+
+```
+
+## 88. Find Duplicates with All Columns
+
+Identify completely duplicate rows.
+
+```
++------+--------+-----+--------+
+|emp_id|name    |dept |salary  |
++------+--------+-----+--------+
+|1     |Alice   |IT   |80000   |
+|2     |Bob     |HR   |60000   |
+|1     |Alice   |IT   |80000   |
+|3     |Charlie |IT   |90000   |
+|2     |Bob     |HR   |60000   |
++------+--------+-----+--------+
+
+Expected Output: Show duplicate rows with count
++------+--------+-----+--------+------+
+|emp_id|name    |dept |salary  |count |
++------+--------+-----+--------+------+
+|1     |Alice   |IT   |80000   |2     |
+|2     |Bob     |HR   |60000   |2     |
++------+--------+-----+--------+------+
+```
+
+## 89. Apply UDF (User Defined Function)
+
+Create and apply custom function to column.
+
+```
++------+--------+--------+
+|emp_id|name    |salary  |
++------+--------+--------+
+|1     |Alice   |80000   |
+|2     |Bob     |125000  |
+|3     |Charlie |95000   |
++------+--------+--------+
+
+Create UDF to calculate tax:
+- If salary < 100000: 10%
+- If salary >= 100000: 20%
+
+Expected Output:
++------+--------+--------+-------+----------+
+|emp_id|name    |salary  |tax    |net_salary|
++------+--------+--------+-------+----------+
+|1     |Alice   |80000   |8000   |72000     |
+|2     |Bob     |125000  |25000  |100000    |
+|3     |Charlie |95000   |9500   |85500     |
++------+--------+--------+-------+----------+
+```
+
+## 90. Handle Skewed Data
+
+Identify and handle data skewness.
+
+```
++----------+-------+
+|dept      |emp_id |
++----------+-------+
+|IT        |1      |
+|IT        |2      |
+...999 IT records...
+|HR        |1001   |
+|Sales     |1002   |
++----------+-------+
+
+Task: Identify skewed department and apply salting technique
+Expected: Show partition distribution before and after
+```
+
+## 91. Create DataFrame from Scratch
+
+Create DataFrame programmatically.
+
+```python
+Create a DataFrame with columns: emp_id, name, dept, salary
+With the following data:
+(1, "Alice", "IT", 80000)
+(2, "Bob", "HR", 60000)
+(3, "Charlie", "IT", 90000)
+
+Using:
+1. createDataFrame with data and schema
+2. Using StructType and StructField
+3. From RDD
+```
+
+## 92. Select Columns by Pattern
+
+Select columns matching a pattern.
+
+```
++------+--------+----------+----------+----------+
+|emp_id|name    |salary_q1 |salary_q2 |salary_q3 |
++------+--------+----------+----------+----------+
+|1     |Alice   |20000     |21000     |22000     |
+|2     |Bob     |15000     |16000     |17000     |
++------+--------+----------+----------+----------+
+
+Select all columns starting with "salary_"
+Select all numeric columns
+Select all except name column
+```
+
+## 93. Calculate Interquartile Range (IQR)
+
+Find Q1, Q3, and IQR for outlier detection.
+
+```
++------+--------+
+|emp_id|salary  |
++------+--------+
+|1     |50000   |
+|2     |60000   |
+|3     |55000   |
+|4     |150000  |
+|5     |62000   |
+|6     |58000   |
+|7     |61000   |
+|8     |200000  |
++------+--------+
+
+Expected Output:
++-----+-----+-------+-------+----------+
+|Q1   |Q3   |IQR    |lower  |upper     |
++-----+-----+-------+-------+----------+
+|56500|80500|24000  |20500  |116500    |
++-----+-----+-------+-------+----------+
+
+Flag outliers (below lower or above upper bound)
+```
+
+## 94. Lead Function - Access Next Row
+
+Access values from subsequent rows.
+
+```
++------+--------+------------+--------+
+|emp_id|name    |review_date |rating  |
++------+--------+------------+--------+
+|1     |Alice   |2023-01-01  |3       |
+|1     |Alice   |2023-06-01  |4       |
+|1     |Alice   |2023-12-01  |5       |
+|2     |Bob     |2023-01-01  |4       |
+|2     |Bob     |2023-06-01  |3       |
++------+--------+------------+--------+
+
+Expected Output: Show current and next rating
++------+--------+------------+--------+-------------+
+|emp_id|name    |review_date |rating  |next_rating  |
++------+--------+------------+--------+-------------+
+|1     |Alice   |2023-01-01  |3       |4            |
+|1     |Alice   |2023-06-01  |4       |5            |
+|1     |Alice   |2023-12-01  |5       |NULL         |
+|2     |Bob     |2023-01-01  |4       |3            |
+|2     |Bob     |2023-06-01  |3       |NULL         |
++------+--------+------------+--------+-------------+
+```
+
+## 95. Write Data with Partitioning
+
+Save DataFrame partitioned by column.
+
+```
++--------+------+----------+-------+
+|order_id|year  |month     |amount |
++--------+------+----------+-------+
+|1       |2023  |01        |100    |
+|2       |2023  |01        |200    |
+|3       |2023  |02        |150    |
+|4       |2024  |01        |300    |
++--------+------+----------+-------+
+
+Task:
+1. Write partitioned by year and month
+2. Write with bucketing by order_id (10 buckets)
+3. Write compressed (snappy, gzip)
+4. Write in different formats (parquet, csv, json)
+```
+
+These questions cover essential PySpark operations for data manipulation, analysis, and optimization commonly tested in medium-level interviews.
+
+Sirichandana-10713701_LTIMPG: more please
+
+GitHub Copilot: # More Medium Level PySpark Interview Questions
+
+## 96. Calculate Moving Average with Custom Window
+
+Calculate 7-day moving average with minimum periods requirement.
+
+```
++----------+------------+-------+
+|product_id|date        |sales  |
++----------+------------+-------+
+|101       |2023-01-01  |100    |
+|101       |2023-01-02  |120    |
+|101       |2023-01-03  |110    |
+|101       |2023-01-04  |130    |
+|101       |2023-01-05  |125    |
+|101       |2023-01-06  |140    |
+|101       |2023-01-07  |135    |
+|101       |2023-01-08  |145    |
+|101       |2023-01-09  |150    |
++----------+------------+-------+
+
+Expected Output: Calculate 7-day moving average (only if 7 days available)
++----------+------------+-------+--------------+
+|product_id|date        |sales  |moving_avg_7d |
++----------+------------+-------+--------------+
+|101       |2023-01-01  |100    |NULL          |
+|101       |2023-01-02  |120    |NULL          |
+...
+|101       |2023-01-07  |135    |125.71        |
+|101       |2023-01-08  |145    |130.71        |
+|101       |2023-01-09  |150    |135.00        |
++----------+------------+-------+--------------+
+```
+
+## 97. Calculate Ratio to Total
+
+Calculate each row's percentage contribution to total.
+
+```
++-------+----------+-------+
+|region |product   |sales  |
++-------+----------+-------+
+|East   |Laptop    |5000   |
+|East   |Mouse     |500    |
+|West   |Laptop    |4000   |
+|West   |Mouse     |800    |
+|North  |Laptop    |3000   |
++-------+----------+-------+
+
+Expected Output:
++-------+----------+-------+------------------+--------------------+
+|region |product   |sales  |pct_of_total      |pct_of_region       |
++-------+----------+-------+------------------+--------------------+
+|East   |Laptop    |5000   |37.59             |90.91               |
+|East   |Mouse     |500    |3.76              |9.09                |
+|West   |Laptop    |4000   |30.08             |83.33               |
+|West   |Mouse     |800    |6.02              |16.67               |
+|North  |Laptop    |3000   |22.56             |100.00              |
++-------+----------+-------+------------------+--------------------+
+```
+
+## 98. Find Gaps in Sequential IDs
+
+Identify missing IDs in a sequence.
+
+```
++--------+----------+
+|order_id|amount    |
++--------+----------+
+|1       |100       |
+|2       |200       |
+|4       |150       |
+|5       |300       |
+|8       |250       |
+|10      |180       |
++--------+----------+
+
+Expected Output: Missing IDs = 3, 6, 7, 9
++----------+----------+
+|missing_id|gap_size  |
++----------+----------+
+|3         |1         |
+|6         |2         |
+|7         |2         |
+|9         |1         |
++----------+----------+
+```
+
+## 99. Conditional Aggregation (Sum If)
+
+Perform conditional aggregations (sum/count with conditions).
+
+```
++--------+-------+----------+--------+
+|sale_id |region |product   |amount  |
++--------+-------+----------+--------+
+|1       |East   |Laptop    |1000    |
+|2       |East   |Mouse     |50      |
+|3       |West   |Laptop    |1200    |
+|4       |East   |Keyboard  |100     |
+|5       |West   |Mouse     |60      |
+|6       |North  |Laptop    |1100    |
++--------+-------+----------+--------+
+
+Expected Output:
++-------+------------+-------------+--------------+
+|region |total_sales |laptop_sales |accessories   |
++-------+------------+-------------+--------------+
+|East   |1150        |1000         |150           |
+|West   |1260        |1200         |60            |
+|North  |1100        |1100         |0             |
++-------+------------+-------------+--------------+
+```
+
+## 100. Handle Multiple Date Formats
+
+Parse and standardize different date formats.
+
+```
++------+-------------+
+|emp_id|join_date    |
++------+-------------+
+|1     |2020-01-15   |
+|2     |15/06/2021   |
+|3     |March 20,2022|
+|4     |2023-07-01   |
+|5     |01-12-2021   |
++------+-------------+
+
+Expected Output: Standardize to YYYY-MM-DD
++------+-------------+---------------+
+|emp_id|join_date    |formatted_date |
++------+-------------+---------------+
+|1     |2020-01-15   |2020-01-15     |
+|2     |15/06/2021   |2021-06-15     |
+|3     |March 20,2022|2022-03-20     |
+|4     |2023-07-01   |2023-07-01     |
+|5     |01-12-2021   |2021-12-01     |
++------+-------------+---------------+
+```
+
+## 101. Calculate Distinct Count Per Group
+
+Count unique values per group with total count.
+
+```
++--------+----------+-------+
+|order_id|customer  |product|
++--------+----------+-------+
+|1       |Alice     |A      |
+|2       |Alice     |B      |
+|3       |Alice     |A      |
+|4       |Bob       |A      |
+|5       |Bob       |C      |
+|6       |Charlie   |B      |
++--------+----------+-------+
+
+Expected Output:
++----------+-------------+------------------+
+|customer  |total_orders |unique_products   |
++----------+-------------+------------------+
+|Alice     |3            |2                 |
+|Bob       |2            |2                 |
+|Charlie   |1            |1                 |
++----------+-------------+------------------+
+```
+
+## 102. Create Sequence/Range DataFrame
+
+Generate sequence of numbers or dates.
+
+```
+Task 1: Create sequence from 1 to 100
+Expected:
++----+
+|id  |
++----+
+|1   |
+|2   |
+...
+|100 |
++----+
+
+Task 2: Create date range from 2023-01-01 to 2023-01-31
+Expected:
++------------+
+|date        |
++------------+
+|2023-01-01  |
+|2023-01-02  |
+...
+|2023-01-31  |
++------------+
+```
+
+## 103. Calculate Cumulative Max/Min
+
+Track running maximum and minimum values.
+
+```
++----------+------------+-------+
+|product_id|date        |price  |
++----------+------------+-------+
+|101       |2023-01-01  |100    |
+|101       |2023-01-02  |105    |
+|101       |2023-01-03  |102    |
+|101       |2023-01-04  |110    |
+|101       |2023-01-05  |108    |
+|102       |2023-01-01  |50     |
+|102       |2023-01-02  |48     |
+|102       |2023-01-03  |52     |
++----------+------------+-------+
+
+Expected Output:
++----------+------------+-------+-----------+-----------+
+|product_id|date        |price  |max_so_far |min_so_far |
++----------+------------+-------+-----------+-----------+
+|101       |2023-01-01  |100    |100        |100        |
+|101       |2023-01-02  |105    |105        |100        |
+|101       |2023-01-03  |102    |105        |100        |
+|101       |2023-01-04  |110    |110        |100        |
+|101       |2023-01-05  |108    |110        |100        |
+|102       |2023-01-01  |50     |50         |50         |
+|102       |2023-01-02  |48     |50         |48         |
+|102       |2023-01-03  |52     |52         |48         |
++----------+------------+-------+-----------+-----------+
+```
+
+## 104. Flatten Nested Struct Columns
+
+Convert nested struct to flat columns.
+
+```
++------+--------+---------------------------+
+|emp_id|name    |address                    |
++------+--------+---------------------------+
+|1     |Alice   |{NYC, NY, 10001}           |
+|2     |Bob     |{LA, CA, 90001}            |
+|3     |Charlie |{Chicago, IL, 60601}       |
++------+--------+---------------------------+
+
+Schema: address is struct<city:string, state:string, zip:string>
+
+Expected Output:
++------+--------+---------+-------+-------+
+|emp_id|name    |city     |state  |zip    |
++------+--------+---------+-------+-------+
+|1     |Alice   |NYC      |NY     |10001  |
+|2     |Bob     |LA       |CA     |90001  |
+|3     |Charlie |Chicago  |IL     |60601  |
++------+--------+---------+-------+-------+
+```
+
+## 105. Compare Two DataFrames
+
+Find differences between two DataFrames.
+
+```
+DataFrame 1 (Yesterday):
++------+--------+--------+
+|emp_id|name    |salary  |
++------+--------+--------+
+|1     |Alice   |80000   |
+|2     |Bob     |60000   |
+|3     |Charlie |90000   |
++------+--------+--------+
+
+DataFrame 2 (Today):
++------+--------+--------+
+|emp_id|name    |salary  |
++------+--------+--------+
+|1     |Alice   |85000   |
+|2     |Bob     |60000   |
+|4     |David   |70000   |
++------+--------+--------+
+
+Expected Output: Changes
++------+--------+--------+--------+----------+
+|emp_id|name    |old_sal |new_sal |change    |
++------+--------+--------+--------+----------+
+|1     |Alice   |80000   |85000   |UPDATED   |
+|3     |Charlie |90000   |NULL    |DELETED   |
+|4     |David   |NULL    |70000   |INSERTED  |
++------+--------+--------+--------+----------+
+```
+
+## 106. Window Frame with Range
+
+Use range-based window instead of row-based.
+
+```
++------+------------+--------+
+|emp_id|review_date |salary  |
++------+------------+--------+
+|1     |2023-01-01  |70000   |
+|1     |2023-01-15  |72000   |
+|1     |2023-06-01  |75000   |
+|1     |2023-12-01  |80000   |
++------+------------+--------+
+
+Calculate average salary for reviews within 90 days before current review
+
+Expected Output:
++------+------------+--------+--------------+
+|emp_id|review_date |salary  |avg_90d       |
++------+------------+--------+--------------+
+|1     |2023-01-01  |70000   |70000         |
+|1     |2023-01-15  |72000   |71000         |
+|1     |2023-06-01  |75000   |75000         |
+|1     |2023-12-01  |80000   |80000         |
++------+------------+--------+--------------+
+```
+
+## 107. Custom Sort Order
+
+Sort by custom business logic.
+
+```
++------+----------+--------+
+|emp_id|dept      |salary  |
++------+----------+--------+
+|1     |Sales     |80000   |
+|2     |IT        |90000   |
+|3     |Executive |120000  |
+|4     |HR        |70000   |
+|5     |IT        |85000   |
++------+----------+--------+
+
+Sort by: Executive first, then IT, then Sales, then HR
+Within each dept, sort by salary desc
+
+Expected Output:
++------+----------+--------+
+|emp_id|dept      |salary  |
++------+----------+--------+
+|3     |Executive |120000  |
+|2     |IT        |90000   |
+|5     |IT        |85000   |
+|1     |Sales     |80000   |
+|4     |HR        |70000   |
++------+----------+--------+
+```
+
+## 108. Calculate Business Days
+
+Calculate number of business days (excluding weekends).
+
+```
++--------+------------+------------+
+|task_id |start_date  |end_date    |
++--------+------------+------------+
+|1       |2023-06-01  |2023-06-15  |
+|2       |2023-06-10  |2023-06-20  |
+|3       |2023-07-01  |2023-07-10  |
++--------+------------+------------+
+
+Expected Output:
++--------+------------+------------+----------+--------------+
+|task_id |start_date  |end_date    |total_days|business_days |
++--------+------------+------------+----------+--------------+
+|1       |2023-06-01  |2023-06-15  |14        |10            |
+|2       |2023-06-10  |2023-06-20  |10        |7             |
+|3       |2023-07-01  |2023-07-10  |9         |6             |
++--------+------------+------------+----------+--------------+
+```
+
+## 109. Parse Delimited String to Multiple Columns
+
+Split pipe-separated values into separate columns.
+
+```
++------+----------------------------------+
+|emp_id|data                              |
++------+----------------------------------+
+|1     |Alice|IT|80000|2020-01-01        |
+|2     |Bob|HR|60000|2021-06-15          |
+|3     |Charlie|Sales|70000|2022-03-20   |
++------+----------------------------------+
+
+Expected Output:
++------+--------+-------+--------+------------+
+|emp_id|name    |dept   |salary  |join_date   |
++------+--------+-------+--------+------------+
+|1     |Alice   |IT     |80000   |2020-01-01  |
+|2     |Bob     |HR     |60000   |2021-06-15  |
+|3     |Charlie |Sales  |70000   |2022-03-20  |
++------+--------+-------+--------+------------+
+```
+
+## 110. Calculate Weighted Average
+
+Calculate weighted average based on weights column.
+
+```
++-------+----------+-------+--------+
+|student|subject   |marks  |credits |
++-------+----------+-------+--------+
+|Alice  |Math      |85     |4       |
+|Alice  |Physics   |90     |4       |
+|Alice  |Chemistry |80     |3       |
+|Bob    |Math      |75     |4       |
+|Bob    |Physics   |80     |4       |
+|Bob    |Chemistry |85     |3       |
++-------+----------+-------+--------+
+
+Expected Output:
++-------+-----------+-------------------+
+|student|simple_avg |weighted_avg       |
++-------+-----------+-------------------+
+|Alice  |85.00      |85.45              |
+|Bob    |80.00      |79.55              |
++-------+-----------+-------------------+
+```
+
+## 111. Handle Column Name with Special Characters
+
+Work with columns containing spaces, dots, or special characters.
+
+```
++------+--------+-------------+-----------+
+|emp id|name    |salary ($)   |dept.name  |
++------+--------+-------------+-----------+
+|1     |Alice   |80000        |IT         |
+|2     |Bob     |60000        |HR         |
++------+--------+-------------+-----------+
+
+Tasks:
+1. Select column with space: "emp id"
+2. Select column with special char: "salary ($)"
+3. Rename to standard names
+```
+
+## 112. Create Histogram Bins
+
+Create frequency distribution bins.
+
+```
++------+--------+-----+
+|emp_id|name    |age  |
++------+--------+-----+
+|1     |Alice   |25   |
+|2     |Bob     |32   |
+|3     |Charlie |28   |
+|4     |David   |45   |
+|5     |Eve     |29   |
+|6     |Frank   |38   |
+|7     |Grace   |52   |
+|8     |Henry   |31   |
++------+--------+-----+
+
+Create age bins: [20-30), [30-40), [40-50), [50-60)
+
+Expected Output:
++---------+-------+
+|age_bin  |count  |
++---------+-------+
+|20-30    |3      |
+|30-40    |3      |
+|40-50    |1      |
+|50-60    |1      |
++---------+-------+
+```
+
+## 113. Calculate Correlation Between Columns
+
+Calculate correlation coefficient between numeric columns.
+
+```
++------+--------+------+
+|emp_id|salary  |age   |
++------+--------+------+
+|1     |80000   |30    |
+|2     |60000   |25    |
+|3     |90000   |35    |
+|4     |70000   |28    |
+|5     |95000   |40    |
++------+--------+------+
+
+Calculate:
+1. Correlation between salary and age
+2. Correlation matrix for all numeric columns
+```
+
+## 114. Transpose DataFrame
+
+Convert rows to columns and vice versa.
+
+```
++-------+-----+------+-------+
+|metric |Jan  |Feb   |Mar    |
++-------+-----+------+-------+
+|Sales  |1000 |1200  |1100   |
+|Profit |200  |250   |220    |
++-------+-----+------+-------+
+
+Expected Output:
++-------+-------+--------+
+|month  |Sales  |Profit  |
++-------+-------+--------+
+|Jan    |1000   |200     |
+|Feb    |1200   |250     |
+|Mar    |1100   |220     |
++-------+-------+--------+
+```
+
+## 115. Create Incremental ID
+
+Add auto-incrementing ID column.
+
+```
++--------+-------+
+|name    |dept   |
++--------+-------+
+|Alice   |IT     |
+|Bob     |HR     |
+|Charlie |Sales  |
++--------+-------+
+
+Expected Output:
++----+--------+-------+
+|id  |name    |dept   |
++----+--------+-------+
+|1   |Alice   |IT     |
+|2   |Bob     |HR     |
+|3   |Charlie |Sales  |
++----+--------+-------+
+```
+
+## 116. Filter Using SQL WHERE Clause
+
+Apply complex SQL-style filters.
+
+```
++------+--------+-----+--------+------------+
+|emp_id|name    |dept |salary  |join_date   |
++------+--------+-----+--------+------------+
+|1     |Alice   |IT   |80000   |2020-01-01  |
+|2     |Bob     |HR   |60000   |2021-06-15  |
+|3     |Charlie |IT   |90000   |2019-03-20  |
+|4     |David   |Sales|70000   |2022-01-10  |
++------+--------+-----+--------+------------+
+
+Filter using SQL:
+"dept IN ('IT', 'Sales') AND salary > 70000 AND join_date < '2021-01-01'"
+```
+
+## 117. Create Map/Dictionary Column
+
+Convert columns into key-value map.
+
+```
++------+--------+-------+--------+
+|emp_id|name    |dept   |salary  |
++------+--------+-------+--------+
+|1     |Alice   |IT     |80000   |
+|2     |Bob     |HR     |60000   |
++------+--------+-------+--------+
+
+Expected Output:
++------+------------------------------------------+
+|emp_id|employee_info                             |
++------+------------------------------------------+
+|1     |{name: Alice, dept: IT, salary: 80000}    |
+|2     |{name: Bob, dept: HR, salary: 60000}      |
++------+------------------------------------------+
+```
+
+## 118. Calculate Retention Rate
+
+Calculate customer retention month over month.
+
+```
++-----------+------------+
+|customer_id|active_month|
++-----------+------------+
+|1          |2023-01     |
+|1          |2023-02     |
+|1          |2023-03     |
+|2          |2023-01     |
+|2          |2023-03     |
+|3          |2023-01     |
+|3          |2023-02     |
++-----------+------------+
+
+Expected Output: Retention rate for each month
++------------+--------------+-------------+--------------+
+|month       |active_users  |retained     |retention_rate|
++------------+--------------+-------------+--------------+
+|2023-02     |2             |2            |66.67%        |
+|2023-03     |2             |1            |50.00%        |
++------------+--------------+-------------+--------------+
+```
+
+## 119. Generate Unique ID Using Hash
+
+Create unique identifier from multiple columns.
+
+```
++----------+-----------+------------+
+|first_name|last_name  |birth_date  |
++----------+-----------+------------+
+|Alice     |Smith      |1990-05-15  |
+|Bob       |Johnson    |1985-08-20  |
+|Alice     |Smith      |1990-05-15  |
++----------+-----------+------------+
+
+Expected Output: Create unique hash ID
++----------+-----------+------------+------------------+
+|first_name|last_name  |birth_date  |unique_id         |
++----------+-----------+------------+------------------+
+|Alice     |Smith      |1990-05-15  |a1b2c3d4e5f6      |
+|Bob       |Johnson    |1985-08-20  |x7y8z9a0b1c2      |
+|Alice     |Smith      |1990-05-15  |a1b2c3d4e5f6      |
++----------+-----------+------------+------------------+
+```
+
+## 120. Windowing with Multiple Partitions
+
+Apply window function with multiple partition columns.
+
+```
++------+--------+-------+------------+--------+
+|emp_id|name    |dept   |month       |sales   |
++------+--------+-------+------------+--------+
+|1     |Alice   |IT     |2023-01     |5000    |
+|1     |Alice   |IT     |2023-02     |6000    |
+|2     |Bob     |IT     |2023-01     |4000    |
+|2     |Bob     |IT     |2023-02     |5000    |
+|3     |Charlie |Sales  |2023-01     |7000    |
+|3     |Charlie |Sales  |2023-02     |8000    |
++------+--------+-------+------------+--------+
+
+Calculate rank within dept and month combination
+Expected: Rank employees within each dept for each month
+```
+
+These questions continue to build on medium-level PySpark concepts with practical scenarios commonly encountered in data engineering and analytics roles.# More Medium Level PySpark Interview Questions
+
+## 121. Calculate Compound Growth Rate (CAGR)
+
+Calculate Compound Annual Growth Rate between start and end values.
+
+```
++----------+------+-------+
+|product_id|year  |revenue|
++----------+------+-------+
+|101       |2020  |100000 |
+|101       |2021  |120000 |
+|101       |2022  |150000 |
+|101       |2023  |180000 |
+|102       |2020  |80000  |
+|102       |2021  |85000  |
+|102       |2022  |95000  |
+|102       |2023  |110000 |
++----------+------+-------+
+
+Expected Output:
++----------+-------------+-----------+-------+---------+
+|product_id|start_revenue|end_revenue|years  |cagr_%   |
++----------+-------------+-----------+-------+---------+
+|101       |100000       |180000     |3      |21.64    |
+|102       |80000        |110000     |3      |11.21    |
++----------+-------------+-----------+-------+---------+
+```
+
+## 122. Normalize Data (Min-Max Scaling)
+
+Scale numeric columns to 0-1 range.
+
+```
++------+--------+--------+-----+
+|emp_id|name    |salary  |age  |
++------+--------+--------+-----+
+|1     |Alice   |50000   |25   |
+|2     |Bob     |100000  |35   |
+|3     |Charlie |75000   |30   |
+|4     |David   |120000  |45   |
+|5     |Eve     |60000   |28   |
++------+--------+--------+-----+
+
+Expected Output: Normalize salary and age to 0-1
++------+--------+--------+-----+-----------------+--------------+
+|emp_id|name    |salary  |age  |salary_normalized|age_normalized|
++------+--------+--------+-----+-----------------+--------------+
+|1     |Alice   |50000   |25   |0.00             |0.00          |
+|2     |Bob     |100000  |35   |0.71             |0.50          |
+|3     |Charlie |75000   |30   |0.36             |0.25          |
+|4     |David   |120000  |45   |1.00             |1.00          |
+|5     |Eve     |60000   |28   |0.14             |0.15          |
++------+--------+--------+-----+-----------------+--------------+
+```
+
+## 123. Find Records Between Two Dates
+
+Filter records within date range including boundary conditions.
+
+```
++--------+------------+--------+
+|order_id|order_date  |amount  |
++--------+------------+--------+
+|1       |2023-06-01  |100     |
+|2       |2023-06-15  |200     |
+|3       |2023-07-01  |150     |
+|4       |2023-07-15  |300     |
+|5       |2023-08-01  |250     |
++--------+------------+--------+
+
+Filter: Between 2023-06-10 and 2023-07-20 (inclusive)
+
+Expected Output:
++--------+------------+--------+
+|order_id|order_date  |amount  |
++--------+------------+--------+
+|2       |2023-06-15  |200     |
+|3       |2023-07-01  |150     |
+|4       |2023-07-15  |300     |
++--------+------------+--------+
+```
+
+## 124. Create Age Buckets with Labels
+
+Categorize continuous values into labeled bins.
+
+```
++------+--------+-----+
+|emp_id|name    |age  |
++------+--------+-----+
+|1     |Alice   |22   |
+|2     |Bob     |28   |
+|3     |Charlie |35   |
+|4     |David   |42   |
+|5     |Eve     |55   |
+|6     |Frank   |48   |
+|7     |Grace   |31   |
++------+--------+-----+
+
+Buckets: 18-25 (Early Career), 26-35 (Mid Career), 36-50 (Senior), 50+ (Expert)
+
+Expected Output:
++------+--------+-----+--------------+
+|emp_id|name    |age  |career_stage  |
++------+--------+-----+--------------+
+|1     |Alice   |22   |Early Career  |
+|2     |Bob     |28   |Mid Career    |
+|3     |Charlie |35   |Mid Career    |
+|4     |David   |42   |Senior        |
+|5     |Eve     |55   |Expert        |
+|6     |Frank   |48   |Senior        |
+|7     |Grace   |31   |Mid Career    |
++------+--------+-----+--------------+
+```
+
+## 125. Calculate Running Product
+
+Calculate cumulative product of values.
+
+```
++----------+------------+-------------+
+|product_id|date        |growth_factor|
++----------+------------+-------------+
+|101       |2023-01-01  |1.1          |
+|101       |2023-02-01  |1.05         |
+|101       |2023-03-01  |1.08         |
+|101       |2023-04-01  |0.95         |
+|102       |2023-01-01  |1.2          |
+|102       |2023-02-01  |1.15         |
++----------+------------+-------------+
+
+Expected Output:
++----------+------------+-------------+----------------+
+|product_id|date        |growth_factor|cumulative_growth|
++----------+------------+-------------+----------------+
+|101       |2023-01-01  |1.1          |1.10            |
+|101       |2023-02-01  |1.05         |1.16            |
+|101       |2023-03-01  |1.08         |1.25            |
+|101       |2023-04-01  |0.95         |1.19            |
+|102       |2023-01-01  |1.2          |1.20            |
+|102       |2023-02-01  |1.15         |1.38            |
++----------+------------+-------------+----------------+
+```
+
+## 126. Split DataFrame into Train/Test
+
+Split data into training and testing sets.
+
+```
++------+--------+-----+--------+
+|emp_id|name    |age  |salary  |
++------+--------+-----+--------+
+|1     |Alice   |25   |50000   |
+|2     |Bob     |30   |60000   |
+|3     |Charlie |35   |70000   |
+|4     |David   |40   |80000   |
+|5     |Eve     |45   |90000   |
+|6     |Frank   |50   |100000  |
+|7     |Grace   |28   |55000   |
+|8     |Henry   |33   |65000   |
+|9     |Iris    |38   |75000   |
+|10    |Jack    |43   |85000   |
++------+--------+-----+--------+
+
+Task: Split 70-30 train-test with random seed
+Show row counts for each split
+```
+
+## 127. Find Mode (Most Frequent Value) Per Group
+
+Find most common value in each group.
+
+```
++-----------+--------+
+|customer_id|product |
++-----------+--------+
+|1          |Laptop  |
+|1          |Mouse   |
+|1          |Laptop  |
+|1          |Laptop  |
+|2          |Mouse   |
+|2          |Mouse   |
+|2          |Keyboard|
+|3          |Laptop  |
+|3          |Mouse   |
+|3          |Mouse   |
++-----------+--------+
+
+Expected Output:
++-----------+------------------+-----------+
+|customer_id|most_bought_product|frequency |
++-----------+------------------+-----------+
+|1          |Laptop            |3          |
+|2          |Mouse             |2          |
+|3          |Mouse             |2          |
++-----------+------------------+-----------+
+```
+
+## 128. Calculate Time Until Next Event
+
+Calculate days/hours until next event occurs.
+
+```
++-------+---------------------+-----------+
+|user_id|event_time           |event_type |
++-------+---------------------+-----------+
+|1      |2023-01-01 10:00:00  |login      |
+|1      |2023-01-01 10:30:00  |click      |
+|1      |2023-01-01 11:00:00  |purchase   |
+|1      |2023-01-02 09:00:00  |login      |
+|2      |2023-01-01 12:00:00  |login      |
+|2      |2023-01-01 13:00:00  |click      |
++-------+---------------------+-----------+
+
+Expected Output:
++-------+---------------------+-----------+------------------+
+|user_id|event_time           |event_type |minutes_to_next   |
++-------+---------------------+-----------+------------------+
+|1      |2023-01-01 10:00:00  |login      |30                |
+|1      |2023-01-01 10:30:00  |click      |30                |
+|1      |2023-01-01 11:00:00  |purchase   |1320              |
+|1      |2023-01-02 09:00:00  |login      |NULL              |
+|2      |2023-01-01 12:00:00  |login      |60                |
+|2      |2023-01-01 13:00:00  |click      |NULL              |
++-------+---------------------+-----------+------------------+
+```
+
+## 129. Create Dummy Variables (One-Hot Encoding)
+
+Convert categorical column to binary columns.
+
+```
++------+--------+-------+
+|emp_id|name    |dept   |
++------+--------+-------+
+|1     |Alice   |IT     |
+|2     |Bob     |HR     |
+|3     |Charlie |Sales  |
+|4     |David   |IT     |
+|5     |Eve     |HR     |
++------+--------+-------+
+
+Expected Output:
++------+--------+-------+--------+--------+----------+
+|emp_id|name    |dept   |dept_IT |dept_HR |dept_Sales|
++------+--------+-------+--------+--------+----------+
+|1     |Alice   |IT     |1       |0       |0         |
+|2     |Bob     |HR     |0       |1       |0         |
+|3     |Charlie |Sales  |0       |0       |1         |
+|4     |David   |IT     |1       |0       |0         |
+|5     |Eve     |HR     |0       |1       |0         |
++------+--------+-------+--------+--------+----------+
+```
+
+## 130. Calculate Deciles
+
+Divide data into 10 equal groups (deciles).
+
+```
++------+--------+--------+
+|emp_id|name    |salary  |
++------+--------+--------+
+|1     |Alice   |50000   |
+|2     |Bob     |55000   |
+|3     |Charlie |60000   |
+|4     |David   |65000   |
+|5     |Eve     |70000   |
+|6     |Frank   |75000   |
+|7     |Grace   |80000   |
+|8     |Henry   |85000   |
+|9     |Iris    |90000   |
+|10    |Jack    |95000   |
++------+--------+--------+
+
+Expected Output:
++------+--------+--------+--------+
+|emp_id|name    |salary  |decile  |
++------+--------+--------+--------+
+|1     |Alice   |50000   |1       |
+|2     |Bob     |55000   |2       |
+|3     |Charlie |60000   |3       |
+...
+|10    |Jack    |95000   |10      |
++------+--------+--------+--------+
+```
+
+## 131. Handle Currency Conversion
+
+Convert amounts from different currencies to base currency.
+
+```
++--------+--------+----------+
+|order_id|amount  |currency  |
++--------+--------+----------+
+|1       |100     |USD       |
+|2       |200     |EUR       |
+|3       |150     |GBP       |
+|4       |500     |USD       |
+|5       |300     |EUR       |
++--------+--------+----------+
+
+Exchange rates: EUR=1.1, GBP=1.3, USD=1.0
+
+Expected Output:
++--------+--------+----------+-----------+
+|order_id|amount  |currency  |amount_usd |
++--------+--------+----------+-----------+
+|1       |100     |USD       |100        |
+|2       |200     |EUR       |220        |
+|3       |150     |GBP       |195        |
+|4       |500     |USD       |500        |
+|5       |300     |EUR       |330        |
++--------+--------+----------+-----------+
+```
+
+## 132. Calculate Portfolio Returns
+
+Calculate investment returns with multiple buy/sell transactions.
+
+```
++-------+------------+----------+-------+--------+
+|stock  |date        |txn_type  |shares |price   |
++-------+------------+----------+-------+--------+
+|AAPL   |2023-01-01  |BUY       |10     |150     |
+|AAPL   |2023-02-01  |BUY       |5      |160     |
+|AAPL   |2023-03-01  |SELL      |8      |170     |
+|AAPL   |2023-04-01  |SELL      |7      |165     |
+|GOOGL  |2023-01-01  |BUY       |5      |100     |
+|GOOGL  |2023-02-01  |SELL      |5      |110     |
++-------+------------+----------+-------+--------+
+
+Expected Output: Calculate total investment, returns, and profit/loss
++-------+--------------+---------------+--------+---------+
+|stock  |total_invested|current_value  |shares  |profit   |
++-------+--------------+---------------+--------+---------+
+|AAPL   |2350          |0              |0       |205      |
+|GOOGL  |500           |0              |0       |50       |
++-------+--------------+---------------+--------+---------+
+```
+
+## 133. Find Overlapping Time Ranges
+
+Identify overlapping periods between records.
+
+```
++--------+---------------------+---------------------+
+|emp_id  |project_start        |project_end          |
++--------+---------------------+---------------------+
+|1       |2023-01-01           |2023-03-31           |
+|1       |2023-02-01           |2023-04-30           |
+|1       |2023-05-01           |2023-06-30           |
+|2       |2023-01-01           |2023-02-28           |
+|2       |2023-03-01           |2023-04-30           |
++--------+---------------------+---------------------+
+
+Expected Output: Show overlapping periods
++--------+---------------+---------------+-------------+
+|emp_id  |period_1_start |period_2_start |overlap_days |
++--------+---------------+---------------+-------------+
+|1       |2023-01-01     |2023-02-01     |59           |
++--------+---------------+---------------+-------------+
+```
+
+## 134. Calculate Inventory Turnover
+
+Calculate inventory turnover ratio over time.
+
+```
++----------+------------+----------+--------+
+|product_id|date        |inventory |sold    |
++----------+------------+----------+--------+
+|101       |2023-01-01  |100       |20      |
+|101       |2023-02-01  |90        |25      |
+|101       |2023-03-01  |80        |30      |
+|102       |2023-01-01  |50        |10      |
+|102       |2023-02-01  |45        |12      |
+|102       |2023-03-01  |40        |15      |
++----------+------------+----------+--------+
+
+Expected Output:
++----------+------------+-----------+---------+----------------+
+|product_id|month       |avg_inv    |cogs     |turnover_ratio  |
++----------+------------+-----------+---------+----------------+
+|101       |2023-03     |90         |75       |0.83            |
+|102       |2023-03     |45         |37       |0.82            |
++----------+------------+-----------+---------+----------------+
+```
+
+## 135. Extract Email Domain
+
+Parse email addresses and extract domain names.
+
+```
++------+--------+------------------------+
+|emp_id|name    |email                   |
++------+--------+------------------------+
+|1     |Alice   |alice@company.com       |
+|2     |Bob     |bob@gmail.com           |
+|3     |Charlie |charlie@company.com     |
+|4     |David   |david@yahoo.co.uk       |
++------+--------+------------------------+
+
+Expected Output:
++------+--------+------------------------+--------------+
+|emp_id|name    |email                   |email_domain  |
++------+--------+------------------------+--------------+
+|1     |Alice   |alice@company.com       |company.com   |
+|2     |Bob     |bob@gmail.com           |gmail.com     |
+|3     |Charlie |charlie@company.com     |company.com   |
+|4     |David   |david@yahoo.co.uk       |yahoo.co.uk   |
++------+--------+------------------------+--------------+
+```
+
+## 136. Calculate Survival Rate
+
+Calculate survival/retention rate over time periods.
+
+```
++-----------+-------------+------------+
+|customer_id|signup_date  |churn_date  |
++-----------+-------------+------------+
+|1          |2023-01-01   |2023-06-15  |
+|2          |2023-01-01   |NULL        |
+|3          |2023-02-01   |2023-08-20  |
+|4          |2023-02-01   |NULL        |
+|5          |2023-03-01   |2023-04-10  |
+|6          |2023-03-01   |NULL        |
++-----------+-------------+------------+
+
+Expected Output: Survival rate by month
++-------+--------------+-------------+---------------+
+|month  |total_signups |active       |survival_rate% |
++-------+--------------+-------------+---------------+
+|1      |2             |1            |50.00          |
+|3      |2             |1            |50.00          |
+|6      |2             |2            |100.00         |
++-------+--------------+-------------+---------------+
+```
+
+## 137. Create Lagged Features for ML
+
+Create multiple lag features for time series modeling.
+
+```
++----------+------------+-------+
+|product_id|date        |sales  |
++----------+------------+-------+
+|101       |2023-01-01  |100    |
+|101       |2023-01-02  |120    |
+|101       |2023-01-03  |110    |
+|101       |2023-01-04  |130    |
+|101       |2023-01-05  |125    |
++----------+------------+-------+
+
+Expected Output: Create lag_1, lag_2, lag_3, lag_7
++----------+------------+-------+------+------+------+------+
+|product_id|date        |sales  |lag_1 |lag_2 |lag_3 |lag_7 |
++----------+------------+-------+------+------+------+------+
+|101       |2023-01-04  |130    |110   |120   |100   |NULL  |
+|101       |2023-01-05  |125    |130   |110   |120   |NULL  |
++----------+------------+-------+------+------+------+------+
+```
+
+## 138. Calculate Gini Coefficient
+
+Calculate Gini coefficient for inequality measurement.
+
+```
++------+--------+--------+
+|emp_id|name    |salary  |
++------+--------+--------+
+|1     |Alice   |50000   |
+|2     |Bob     |60000   |
+|3     |Charlie |70000   |
+|4     |David   |120000  |
+|5     |Eve     |200000  |
++------+--------+--------+
+
+Expected Output: Single value Gini coefficient (0-1)
++-----------------+
+|gini_coefficient |
++-----------------+
+|0.32             |
++-----------------+
+```
+
+## 139. Flatten Multi-Level Nested JSON
+
+Parse and flatten deeply nested JSON structures.
+
+```python
+data = [
+    ('{"user":{"id":1,"profile":{"name":"Alice","address":{"city":"NYC","zip":"10001"}},"orders":[{"id":"O1","items":[{"product":"A","qty":2}]}]}}',),
+    ('{"user":{"id":2,"profile":{"name":"Bob","address":{"city":"LA","zip":"90001"}},"orders":[{"id":"O2","items":[{"product":"B","qty":1}]}]}}',)
+]
+
+Expected Output:
++-------+---------+------+-------+---------+---------+-----------+
+|user_id|name     |city  |zip    |order_id |product  |qty        |
++-------+---------+------+-------+---------+---------+-----------+
+|1      |Alice    |NYC   |10001  |O1       |A        |2          |
+|2      |Bob      |LA    |90001  |O2       |B        |1          |
++-------+---------+------+-------+---------+---------+-----------+
+```
+
+## 140. Calculate Customer Churn Prediction Features
+
+Create features for churn prediction model.
+
+```
++-----------+------------+--------------+-----------+
+|customer_id|signup_date |last_purchase |num_orders |
++-----------+------------+--------------+-----------+
+|1          |2023-01-01  |2023-11-01    |10         |
+|2          |2023-02-01  |2023-06-15    |5          |
+|3          |2023-03-01  |2023-11-05    |15         |
+|4          |2023-04-01  |2023-05-20    |3          |
++-----------+------------+--------------+-----------+
+
+Expected Output: Calculate features
++-----------+--------------+---------------+-------------+--------+
+|customer_id|days_since_lst|avg_days_btw   |recency_score|at_risk |
++-----------+--------------+---------------+-------------+--------+
+|1          |8             |27.3           |0.8          |No      |
+|2          |147           |30.4           |0.2          |Yes     |
+|3          |4             |16.4           |0.9          |No      |
+|4          |173           |20.0           |0.1          |Yes     |
++-----------+--------------+---------------+-------------+--------+
+```
+
+## 141. Calculate Haversine Distance
+
+Calculate distance between geographical coordinates.
+
+```
+Stores:
++--------+----------+-----------+
+|store_id|latitude  |longitude  |
++--------+----------+-----------+
+|S1      |40.7128   |-74.0060   |
+|S2      |34.0522   |-118.2437  |
++--------+----------+-----------+
+
+Customers:
++-----------+----------+-----------+
+|customer_id|latitude  |longitude  |
++-----------+----------+-----------+
+|C1         |40.7589   |-73.9851   |
+|C2         |34.0489   |-118.2518  |
++-----------+----------+-----------+
+
+Expected Output: Distance in miles/km
++-----------+--------+-----------------+
+|customer_id|store_id|distance_miles   |
++-----------+--------+-----------------+
+|C1         |S1      |3.2              |
+|C1         |S2      |2448.5           |
+|C2         |S1      |2451.2           |
+|C2         |S2      |0.6              |
++-----------+--------+-----------------+
+```
+
+## 142. Create Pivot with Aggregation Functions
+
+Create pivot with multiple aggregation functions.
+
+```
++-------+--------+----------+-------+
+|region |product |month     |sales  |
++-------+--------+----------+-------+
+|East   |Laptop  |Jan       |5000   |
+|East   |Laptop  |Feb       |6000   |
+|East   |Mouse   |Jan       |500    |
+|West   |Laptop  |Jan       |4000   |
++-------+--------+----------+-------+
+
+Expected Output: Pivot by month, show sum and avg
++-------+--------+---------+---------+---------+---------+
+|region |product |Jan_sum  |Jan_avg  |Feb_sum  |Feb_avg  |
++-------+--------+---------+---------+---------+---------+
+|East   |Laptop  |5000     |5000     |6000     |6000     |
+|East   |Mouse   |500      |500      |NULL     |NULL     |
+|West   |Laptop  |4000     |4000     |NULL     |NULL     |
++-------+--------+---------+---------+---------+---------+
+```
+
+## 143. Calculate Exponential Moving Average
+
+Calculate exponential weighted moving average.
+
+```
++----------+------------+-------+
+|product_id|date        |price  |
++----------+------------+-------+
+|101       |2023-01-01  |100    |
+|101       |2023-01-02  |105    |
+|101       |2023-01-03  |102    |
+|101       |2023-01-04  |108    |
+|101       |2023-01-05  |110    |
++----------+------------+-------+
+
+Expected Output: EMA with alpha=0.3
++----------+------------+-------+--------+
+|product_id|date        |price  |ema     |
++----------+------------+-------+--------+
+|101       |2023-01-01  |100    |100.00  |
+|101       |2023-01-02  |105    |101.50  |
+|101       |2023-01-03  |102    |101.65  |
+|101       |2023-01-04  |108    |103.56  |
+|101       |2023-01-05  |110    |105.49  |
++----------+------------+-------+--------+
+```
+
+## 144. Handle Slowly Changing Dimension Type 1
+
+Update records in place (SCD Type 1).
+
+```
+Current Table:
++------+--------+-----+--------+
+|emp_id|name    |dept |salary  |
++------+--------+-----+--------+
+|1     |Alice   |IT   |80000   |
+|2     |Bob     |HR   |60000   |
+|3     |Charlie |Sales|70000   |
++------+--------+-----+--------+
+
+Updates:
++------+--------+-----+--------+
+|emp_id|name    |dept |salary  |
++------+--------+-----+--------+
+|1     |Alice   |IT   |85000   |
+|4     |David   |IT   |75000   |
++------+--------+-----+--------+
+
+Expected Output: Merge updates
++------+--------+-----+--------+
+|emp_id|name    |dept |salary  |
++------+--------+-----+--------+
+|1     |Alice   |IT   |85000   |
+|2     |Bob     |HR   |60000   |
+|3     |Charlie |Sales|70000   |
+|4     |David   |IT   |75000   |
++------+--------+-----+--------+
+```
+
+## 145. Calculate RFM Score
+
+Calculate Recency, Frequency, Monetary scores for customer segmentation.
+
+```
++-----------+------------+--------+
+|customer_id|order_date  |amount  |
++-----------+------------+--------+
+|1          |2023-11-01  |1000    |
+|1          |2023-10-15  |1500    |
+|1          |2023-09-20  |2000    |
+|2          |2023-06-01  |500     |
+|2          |2023-05-15  |600     |
+|3          |2023-11-05  |3000    |
++-----------+------------+--------+
+
+Reference date: 2023-11-09
+
+Expected Output:
++-----------+--------+---------+----------+----------+----------+----------+
+|customer_id|recency |frequency|monetary  |r_score   |f_score   |m_score   |
++-----------+--------+---------+----------+----------+----------+----------+
+|1          |8       |3        |4500      |5         |5         |3         |
+|2          |161     |2        |1100      |1         |3         |1         |
+|3          |4       |1        |3000      |5         |1         |5         |
++-----------+--------+---------+----------+----------+----------+----------+
+```
+
+These questions continue building practical PySpark skills with real-world analytics, data engineering, and machine learning scenarios commonly tested in interviews.

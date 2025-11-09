@@ -1,0 +1,437 @@
+Core PySpark
+What are the differences between RDD, DataFrame, and Dataset in Spark?
+When do you still prefer RDDs over DataFrames?
+Explain lazy evaluation in Spark.
+How does the Catalyst optimizer work?
+What is Tungsten?
+Describe Spark execution stages: job, stage, task.
+How do wide vs narrow transformations differ? Give examples.
+Explain map vs mapPartitions.
+What is the difference between coalesce and repartition?
+How does persist differ from cache?
+When would you use broadcast variables?
+What are accumulators? Use cases?
+How do you handle skewed data?
+What causes shuffles? How to minimize them?
+How do you read and write partitioned data efficiently?
+How do you optimize join operations in PySpark?
+Difference between sortByKey and orderBy.
+When to use window functions? Example.
+Explain explode vs posexplode.
+How do you handle nulls in transformations?
+How do you implement UDF vs pandas UDF vs SQL functions?
+Performance differences between UDF types?
+What are best practices for schema inference vs explicit schema?
+How to safely convert large DataFrame to Pandas?
+How do you debug a failing Spark job?
+Databricks Platform
+Explain Databricks architecture layers.
+Difference between Databricks Runtime versions.
+What is the Photon engine? Benefits?
+How do you choose cluster types (single node, standard, high concurrency)?
+What are job clusters vs all-purpose clusters?
+How does autoscaling work? Pitfalls?
+Explain cluster termination and spot instance usage on AWS.
+How do you secure notebooks and repos in Databricks?
+Difference between workspace, repos, and notebooks.
+How do you implement CI/CD with Databricks Repos?
+What is the Databricks REST API used for?
+How do you schedule jobs?
+Explain task orchestration with multi-task jobs.
+How do you implement alerts for job failures?
+How to use %run vs %md vs %fs vs %sql.
+When to use Unity Catalog?
+Difference between catalogs, schemas, and tables in Unity Catalog.
+How do you configure cluster init scripts?
+How do you manage secrets?
+Explain cluster policies.
+How do you control costs on Databricks?
+Delta Lake
+What is Delta Lake? Core features.
+Explain ACID transactions in Delta.
+What is the transaction log (_delta_log)?
+How does time travel work? Syntax.
+What is OPTIMIZE? When to run it?
+Explain ZORDER.
+What causes small file issues? Solutions?
+Difference between MERGE INTO and UPDATE.
+How do you handle schema evolution?
+What is vacuum? Risks?
+How do you implement change data capture (CDC) with Delta?
+What is Delta Live Tables? Differences from standard pipelines.
+How do you enforce constraints or expectations?
+How do you perform incremental loads with Delta?
+Streaming (Structured Streaming / Kafka)
+Difference between batch and structured streaming in Spark.
+Explain micro-batch vs continuous processing modes.
+What are output modes: append, update, complete?
+How do watermarks work?
+Explain checkpointing and its importance.
+How do you process Kafka topics in Databricks?
+What is trigger Once vs Trigger AvailableNow?
+How do you handle late-arriving events?
+How do you achieve exactly-once semantics with Kafka + Delta?
+Strategies for stream joins.
+How to manage state store size?
+Common causes of streaming job backpressure.
+How do you evolve schemas in streaming pipelines?
+AWS Integration
+How do you access S3 from Databricks securely?
+Difference between instance profiles vs cross-account roles.
+How do you mount S3 buckets? Pros/cons vs direct access.
+How do you integrate with AWS Glue Data Catalog vs Unity Catalog?
+When to use Redshift vs Delta tables?
+How do you pull data from Athena?
+Leveraging Lambda with Databricks for orchestration.
+EMR vs Databricks: comparison points.
+How do you write data to Redshift efficiently?
+Performance & Optimization
+How do you profile a slow PySpark job?
+What metrics in Spark UI are most useful?
+Explain task deserialization overhead.
+Causes of OOM errors on executors.
+How do you tune shuffle partitions?
+How do you select executor memory and cores?
+What is dynamic allocation?
+Difference between caching at memory vs disk vs off-heap.
+When is broadcast join selected automatically?
+How do you mitigate data skew (SALTING / skew hints)?
+How do you reduce shuffle write/read costs?
+How does Adaptive Query Execution help?
+Explain predicate pushdown and file pruning.
+How do you optimize JSON ingestion?
+Strategies for large-scale aggregations.
+Difference between collect vs take vs head.
+When to use mapPartitions for performance?
+Data Modeling & Architecture
+What is a multi-hop (bronze/silver/gold) architecture?
+How do you design a curated data mart in Databricks?
+Explain medallion architecture benefits.
+How do you manage slowly changing dimensions (SCD Type 2) with Delta?
+How do you implement data quality checks?
+Difference between normalization vs denormalization trade-offs.
+How do you design partition strategy?
+What drives choice of file format (Parquet vs Avro vs Delta)?
+Why use columnar formats?
+What is schema-on-read vs schema-on-write?
+SQL & Querying
+How do you create a temporary view vs global temp view?
+Difference between Hive metastore and Unity Catalog.
+How do you optimize SQL queries on large tables?
+How do you perform window aggregations in Spark SQL?
+What is ANSI mode in Databricks?
+How do you implement pivot and unpivot?
+Explain dynamic partition overwrite.
+How to detect duplicates efficiently?
+Testing & Quality
+How do you unit test PySpark transformations?
+What libraries assist in PySpark testing (pytest, chispa)?
+How do you mock external data sources?
+Strategies for regression testing data pipelines.
+How do you validate schema changes safely?
+What is data contract enforcement?
+Debugging & Reliability
+How do you recover from a failed streaming checkpoint?
+How do you handle corrupt Parquet files?
+Steps to debug missing partitions.
+How do you detect orphaned Delta transaction logs?
+How do you analyze long GC pauses?
+Common reasons for job retries failing.
+Security & Governance
+How do you implement row-level security?
+How do you audit data access?
+Difference between table ACLs and cluster access controls.
+How are secrets rotated?
+What is credential passthrough?
+How do you mask PII in transformations?
+Deployment & DevOps
+How do you package PySpark jobs with setuptools or wheels?
+Using Databricks CLI for deployment steps.
+How do you manage environment dependencies (requirements.txt vs init scripts)?
+What is MLflow’s role outside ML (e.g., tracking jobs)?
+How do you version data assets?
+Rollback strategy for bad Delta writes.
+Coding Practices
+How do you structure PySpark code for reusability?
+Functional vs imperative style in transformations.
+Logging strategies inside Spark jobs.
+When to split logic into multiple notebooks vs a single job.
+Using parameterization for jobs.
+Avoiding anti-patterns like excessive collect.
+Real-Time & Advanced
+How do you integrate Databricks with event-driven architectures?
+Use cases for Delta Change Data Feed (CDF).
+How do you build a near real-time dashboard pipeline?
+Difference between Kafka consumer groups vs Spark structured streaming consumption.
+How do you handle idempotency in ingestion?
+Scenario-Based
+You have small files issue in bronze layer: steps?
+A join is extremely slow: diagnostic approach?
+Streaming job state store grows uncontrollably: mitigation?
+Schema changed upstream unexpectedly: response plan?
+Users complain about stale gold tables: how to fix refresh design?
+Spark UI shows high shuffle read: what next?
+High executor CPU but low parallelism: what to check?
+Delta MERGE is slow: tuning steps.
+Partition column has high cardinality: consequences?
+Memory pressure only on driver: causes?
+Behavioral / Collaboration (tech-focused)
+How do you mentor juniors on Spark performance?
+Example of resolving a data integrity issue.
+Handling conflicting requirements between analytics and operations.
+Communicating production incident postmortem.
+Prioritizing pipeline refactor vs new features.
+Miscellaneous Advanced
+Explain vectorized I/O.
+How does Parquet compression and encoding help performance?
+What is the difference between Kryo and Java serialization?
+How do you handle multi-tenancy in Databricks?
+What is the impact of file size (128MB vs 1GB) on performance?
+Difference between managed vs external tables in Delta.
+When would you disable AQE?
+How do you enforce id generation for upserts?
+Pros/cons of using SQL endpoints vs interactive clusters.
+Using Lakehouse vs traditional warehouse: justification points.
+PySpark Internals & Execution
+
+Explain the end-to-end lifecycle of a Spark job from action call to task execution.
+How does Spark determine the number of stages in a job?
+What is the logical vs physical plan? How to view them?
+How does the Catalyst optimizer apply rule-based vs cost-based strategies?
+What are whole-stage code generation benefits and limits?
+Describe how Spark performs join selection (broadcast vs shuffle).
+How does Spark handle nullability in schemas internally?
+Differences between narrow dependencies: OneToOne, RangeDependency.
+What is a shuffle map stage vs result stage?
+How does Spark decide to spill to disk?
+Explain serialization costs and how to mitigate them.
+Kryo serialization setup: when and why?
+What happens if you define a UDF with non-serializable state?
+How are tasks scheduled across executors (locality levels)?
+What is lineage and when can it become too long?
+How does speculative execution work? When to enable?
+Impact of large closures on performance.
+How does Spark treat Python worker processes?
+Explain Python-Gateway communication overhead.
+What contributes to Python deserialization overhead?
+DataFrames / APIs / Transformations
+
+Difference between selectExpr vs withColumn in performance context.
+How do you stack multiple conditional transformations cleanly?
+Pros/cons of chaining transformations vs breaking them up.
+When to use mapPartitions over flatMap?
+How to implement custom partition pruning logic.
+Difference between dropDuplicates vs distinct.
+How are window frames defined (ROWS vs RANGE)?
+Pitfalls of using collect_list in large group aggregations.
+How to pivot large sparse datasets efficiently.
+When is explode expensive and how to mitigate?
+How does broadcast hint syntax work in PySpark SQL?
+How to force a specific join strategy manually.
+Why might a filter not push down to the data source?
+Using higher-order functions (transform, aggregate) on arrays.
+Handling deeply nested structs elegantly.
+How to flatten semi-structured JSON columns efficiently.
+RDD vs DataFrame Nuances
+
+Situations where RDD API still required (e.g., custom partitioning).
+How to convert RDD to DataFrame with enforced schema performance.
+Implications of using mapPartitions on RDD vs DataFrame operations.
+Are DataFrames always better? Edge cases?
+Delta Lake Advanced
+
+Internals of the Delta transaction protocol.
+How does Delta ensure isolation under concurrent writes?
+MERGE performance tuning techniques.
+How do deletion vectors work (recent runtimes)?
+Compare OPTIMIZE vs manual repartition + rewrite.
+How to detect and address tombstoned files accumulation.
+How does Delta handle concurrent VACUUM vs read operations?
+What safeguards exist against accidental VACUUM of recent files?
+Strategy for enforcing NOT NULL after initial schema evolution.
+How to design an upsert key strategy to avoid duplicates.
+Delta Change Data Feed internal mechanics.
+Differences between CDC vs MERGE-based change application.
+How to implement audit columns (created_at, updated_at) robustly.
+Partition evolution challenges in Delta tables.
+Small file compaction heuristics: when manual intervention needed?
+Comparing Delta table vs plain Parquet for point-in-time recovery.
+How to inspect Delta log manually.
+Using generated columns and constraints: when appropriate?
+Performance & Optimization
+
+Root causes of excessive shuffle write time.
+How to size shuffle partitions for skewed joins.
+When is caching counterproductive?
+How to identify unnecessary wide transformations.
+Performance impact of Python UDF vs SQL expression vs pandas UDF.
+How to benchmark transformations reproducibly.
+Causes of task stragglers besides skew.
+Difference between repartitionByRange vs standard repartition.
+File size tuning guidelines for downstream consumption.
+Avoiding iceberg anti-pattern: too many small partitions.
+Impact of column explosion on Parquet footer size.
+Memory fragmentation causes on executors.
+Diagnosing high GC time in Spark UI.
+Choosing optimal parallelism for wide aggregations.
+Why disabling AQE might help in edge cases.
+How AQE coalesces shuffle partitions.
+How to use AQE skew join handling.
+Predicate pushdown limits across nested structs.
+Vectorized Parquet reader: when it’s bypassed.
+Data Modeling / Architecture
+
+Designing bronze to silver schema migration strategy.
+How to track data quality KPIs per hop.
+Implementing SCD Type 2 with Delta MERGE edge cases (late arrivals).
+Distinguish conformed vs consumer-specific gold datasets.
+Designing surrogate key strategy without collisions.
+Partition key selection mistakes.
+Slowly changing dimension natural key drift handling.
+Handling multi-tenant logical isolation in a shared lake.
+Trade-offs of wide denormalized gold tables.
+Column ordering importance (if any) in Parquet.
+Dealing with schema drift in semi-structured sources.
+Ensuring idempotency in batch enrichment steps.
+SQL & Lakehouse Querying
+
+Impact of enabling ANSI mode for legacy scripts.
+Cost of ORDER BY without LIMIT.
+How does dynamic file pruning improve selective queries?
+Why might a COUNT(*) be slower than expected?
+Using qualify-like patterns via window functions.
+Efficient deduplication patterns (row_number over partition).
+Pros/cons of materializing intermediate views as Delta tables.
+Handling case sensitivity differences in Spark SQL.
+Implementing exception-based reporting queries.
+Testing & Quality
+
+Strategies to fixture large test datasets efficiently.
+Property-based testing for transformation logic.
+Validating aggregation correctness under schema evolution.
+Golden dataset approach vs snapshot comparison.
+Detecting silent truncation of data types.
+Automated reconciliation between source counts and target counts.
+Data drift detection mechanisms.
+Security / Governance (non-AWS)
+
+Column-level masking approaches in Spark SQL.
+Enforcing least-privilege on notebooks.
+Auditing notebook changes and job runs.
+Managing secret usage inside parameterized jobs.
+Handling PII redaction in derived datasets.
+Unity Catalog lineage benefits and practical limits.
+Versioning / CI/CD
+
+Packaging PySpark code as a wheel for Databricks jobs.
+How to structure repo for modular pipelines.
+Promotion workflow: dev → test → prod tables.
+Data contract enforcement pipeline.
+Rolling back a bad Delta write transactionally.
+Semantic versioning of transformation libraries.
+Debugging & Reliability
+Diagnosing phantom partitions (metadata vs physical files).
+Handling corrupt Parquet row groups.
+Investigating inconsistent record counts across hops.
+Root cause analysis for intermittent job timeouts.
+Debugging Python worker crashes.
+Recovering from accidental schema overwrite.
+Mitigating driver memory saturation from collect misuse.
+Identifying hidden cross-join conditions.
+Resource & Cluster Management (non-AWS specifics)
+
+Choosing driver vs executor sizing strategy.
+When to use single-node clusters.
+High concurrency cluster trade-offs.
+Library dependency conflicts resolution.
+Init script pitfalls (e.g., long start times).
+Cluster reuse vs job cluster isolation benefits.
+Cost optimization via notebook refactoring.
+UDF / Advanced Functions
+
+pandas UDF types: scalar, grouped map, iterator—use cases.
+Arrow optimization requirements and pitfalls.
+When a UDF prevents certain optimizations.
+Writing side-effect-free transformations.
+Avoiding Python object explosion in row-wise UDFs.
+Vectorizing complex business rules.
+File Formats & I/O
+
+Avro vs Parquet vs Delta selection criteria.
+Compression codec choices (snappy vs zstd vs gzip).
+Column pruning behavior across formats.
+Impact of nested arrays on storage and query performance.
+Metadata caching in Spark for large directories.
+Edge / Specialized Topics
+
+Implementing custom catalog plugins.
+Large-scale schema registry integration (non-streaming context).
+Multi-language notebook coordination (Python + SQL).
+Rewriting inefficient legacy Hive scripts into optimized DataFrame code.
+Using explain() output to guide refactors.
+Handling extremely wide tables (thousands of columns).
+Logical deletion vs physical deletion strategies.
+
+
+How do notebook-scoped vs global-scoped libraries differ and why choose one?
+What are pitfalls of mixing %python and %sql cells for variable sharing?
+How does Databricks handle notebook command isolation and variable persistence across runs?
+Explain concurrency limits when multiple users attach to the same interactive cluster.
+How do you detect and resolve Python library version conflicts on a cluster?
+What is the impact of too many small Python wheel dependencies on cluster startup time?
+How do you optimize init scripts to avoid long cluster spin-up delays?
+How does driver log size growth affect job stability?
+What techniques help minimize driver-side collect operations inadvertently triggered by display()?
+How do you enforce code style or linting in Databricks Repos workflows?
+What are best practices for refactoring large monolithic notebooks into modular jobs?
+How do you migrate legacy SQL-based ETL in Hive to PySpark + Delta?
+What strategies exist for cross-environment configuration injection (dev/test/prod) without hardcoding?
+How do you implement feature toggles inside data transformation code safely?
+What can cause inconsistent results when using approximate functions (e.g., approx_count_distinct)?
+How do you mitigate non-deterministic ordering when writing unordered DataFrame outputs?
+What is the difference between local vs cluster execution for certain operations in Databricks notebooks?
+How does Databricks manage ephemeral storage and what fills it up fastest?
+How do you detect silent schema truncation (e.g., string length issues) early?
+What are edge cases where schema evolution fails in complex nested structs?
+How do you enforce column-level lineage tracking for compliance?
+How do you implement data retention policies at the table/file level?
+What are techniques to verify Delta table consistency after heavy concurrent MERGE workloads?
+How do you handle concurrent DELETE and MERGE operations contention?
+What internal metrics would you surface to monitor pipeline health beyond success/failure?
+How do you design a retry strategy for idempotent batch steps?
+What approaches exist to validate no duplicate primary keys post-load at scale?
+How do you detect and remediate orphaned data files not referenced in the Delta log?
+What are nuances of replacing a Delta table vs overwriting partitions selectively?
+How do you enforce mandatory constraints when ingestion sources are inconsistent?
+How can you simulate production-scale skew locally for testing optimization strategies?
+What is the impact of using very high shuffle partition counts on small datasets?
+How do you decide between repartitioning by key vs using range partitioning?
+How does column cardinality influence join strategy selection?
+What are trade-offs of aggressively using broadcast hints everywhere?
+How do you manage extremely wide schemas (thousands of columns) regarding Parquet footer overhead?
+How does enabling or disabling column pruning affect nested array processing performance?
+What are methods to detect hidden Cartesian joins introduced by faulty conditions?
+How do you tune jobs that suffer from frequent Python worker process restarts?
+What are causes of inconsistent time zone handling in timestamp transformations?
+How do you robustly normalize differing timestamp formats before joins?
+How do you validate that caching is actually materializing (not evicted immediately)?
+What signals indicate you should refactor a pandas UDF to native expressions?
+How do you diagnose excessive serialization time in the Spark UI?
+What is the effect of using complex user-defined classes inside map transformations?
+How do you prevent accidental action triggering inside helper utilities?
+What are safe patterns for incremental dimension table rebuilds without downtime?
+How do you perform point-in-time reconstruction of a Delta table manually?
+What are pitfalls of relying on inferred schema for semi-structured ingestion long term?
+How do you audit transformation logic changes between two Git commits affecting outputs?
+What strategy ensures deterministic row numbering across partitions for business keys?
+How do you manage multi-tenant cost attribution inside a shared cluster environment?
+What leads to excessive metadata operations and how to minimize them?
+How do you structure layered validation (schema, domain rules, referential integrity) in pipelines?
+What are strategies to prevent duplicate processing when re-running failed jobs?
+How do you detect silent partial writes due to executor failures mid-job?
+What are guidelines for file size targeting (e.g., tuning compaction thresholds) per table usage pattern?
+How do you plan runtime upgrades (e.g., Spark/DBR versions) to avoid incompatibilities?
+What are considerations when turning on new Delta features (like deletion vectors) in existing tables?
+How do you benchmark transformations across different Databricks Runtime versions?
+What are anti-patterns in mixing SQL temp views and Python DataFrame references?
+How do you ensure reproducibility of a historical run given evolving code and data?

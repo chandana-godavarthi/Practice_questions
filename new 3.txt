@@ -1,0 +1,327 @@
+Python & Spark Ecosystem
+Explain the differences between Python 2.x and 3.x that impact PySpark development.
+How do you handle Python virtual environments in Databricks?
+What are the best practices for managing Python dependencies in notebooks?
+How do you use Python decorators in PySpark applications?
+Explain list comprehension vs generator expressions in Python for big data.
+How do you implement exception handling in PySpark transformations?
+What is the Global Interpreter Lock (GIL) and its impact on PySpark?
+How do you use Python's multiprocessing module with Spark?
+Explain the difference between copy() and deepcopy() in Python.
+How do you implement logging in PySpark applications using Python's logging module?
+What are context managers in Python and how to use them in Spark?
+How do you profile Python code performance in PySpark?
+Explain Python's garbage collection and memory management.
+How do you use Python's functools module for optimization?
+What is the role of __init__.py in organizing Spark Python projects?
+Maven & Build Tools
+What is Maven and its role in Spark project management?
+Explain the structure of a pom.xml file for Spark projects.
+How do you manage dependencies using Maven in Databricks?
+What are Maven lifecycles (compile, test, package, install)?
+How do you resolve dependency conflicts in Maven?
+Explain Maven repositories (local, central, remote).
+How do you create a JAR file using Maven for Spark applications?
+What is the difference between Maven scope types (compile, provided, runtime)?
+How do you implement Maven profiles for different environments?
+What are Maven plugins and which are essential for Spark projects?
+Java Integration & JUnit
+How does PySpark interact with Java/Scala under the hood?
+What is Py4J and how does it bridge Python and JVM?
+How do you call Java functions from PySpark?
+Explain the JUnit framework and its use in testing Spark applications.
+What are JUnit annotations (@Test, @Before, @After)?
+How do you write unit tests for Spark transformations using JUnit?
+What is the difference between JUnit 4 and JUnit 5?
+How do you implement test fixtures in JUnit?
+Explain parameterized tests in JUnit.
+How do you mock Spark contexts in JUnit tests?
+Hive Integration
+What is the relationship between Spark and Hive?
+How do you connect to Hive metastore from Databricks?
+Explain HiveContext vs SparkSession.
+How do you create Hive partitioned tables in Spark?
+What is the difference between Hive tables and Spark tables?
+How do you implement dynamic partitioning in Hive tables?
+Explain bucketing in Hive and its benefits.
+How do you use Hive SerDe (Serializer/Deserializer)?
+What are Hive views and how do they work with Spark?
+How do you optimize Hive table queries in Spark?
+Explain the use of spark.sql.hive.convertMetastoreParquet.
+How do you handle Hive data types in PySpark?
+What is the role of Hive metastore in Unity Catalog?
+How do you migrate from Hive to Delta Lake?
+Explain HiveQL vs Spark SQL differences.
+MapReduce Concepts
+What is MapReduce and how does it relate to Spark?
+Explain the Map and Reduce phases in MapReduce.
+How is Spark's execution model different from MapReduce?
+What are the advantages of Spark over traditional MapReduce?
+How do you implement a word count using MapReduce concepts in Spark?
+Explain shuffle and sort phases in MapReduce.
+What is a combiner in MapReduce and Spark equivalent?
+How do you handle data locality in MapReduce and Spark?
+What is speculative execution and does Spark support it?
+How do you implement custom input formats in Spark?
+Data Warehouse & Data Mart Development
+What is the difference between a data warehouse and a data mart?
+Explain the Kimball vs Inmon approach to data warehousing.
+How do you implement a data warehouse architecture in Databricks?
+What is a conformed dimension and why is it important?
+How do you design fact tables with different granularities?
+Explain factless fact tables and their use cases.
+What is an accumulating snapshot fact table?
+How do you implement aggregate fact tables?
+Explain the concept of data vault modeling.
+How do you design for query performance in data warehouses?
+What is the role of surrogate keys vs natural keys?
+How do you handle historical data in data marts?
+Explain the concept of dimension hierarchies.
+How do you implement role-playing dimensions?
+What is a degenerate dimension and when to use it?
+BI Project Implementation
+Describe the end-to-end data warehouse implementation lifecycle.
+How do you gather requirements for BI projects?
+What is dimensional modeling and its importance?
+How do you design ETL processes for BI systems?
+Explain the concept of data reconciliation in BI projects.
+How do you implement data quality checks in BI pipelines?
+What are the key performance indicators for BI systems?
+How do you handle slowly changing dimensions in BI?
+Explain the role of metadata in BI projects.
+How do you design for reporting and analytics requirements?
+What is the difference between OLTP and OLAP systems?
+How do you implement aggregate tables for BI performance?
+Explain the concept of drill-down and roll-up in BI.
+How do you design data models for ad-hoc querying?
+What are the best practices for BI data refresh strategies?
+RDBMS - SQL Server
+How do you connect to SQL Server from Databricks?
+Explain different authentication methods for SQL Server.
+How do you implement incremental loads from SQL Server?
+What is the best way to read large tables from SQL Server into Spark?
+How do you handle SQL Server data types in PySpark?
+Explain partitioned reads from SQL Server using JDBC.
+How do you optimize bulk writes to SQL Server from Databricks?
+What is the role of pushdown predicates with SQL Server?
+How do you handle SQL Server stored procedures in ETL?
+Explain SQL Server Change Tracking vs Change Data Capture.
+How do you implement upserts to SQL Server from Spark?
+What are the limitations of JDBC connections for large data transfers?
+How do you handle transactions when writing to SQL Server?
+Explain connection pooling for SQL Server in Spark.
+How do you migrate SQL Server views to Databricks?
+RDBMS - Oracle
+How do you connect to Oracle databases from PySpark?
+What are the challenges with reading Oracle CLOB/BLOB data types?
+How do you implement parallel reads from Oracle partitioned tables?
+Explain Oracle SQL hints and their use in Spark queries.
+How do you handle Oracle sequences in Databricks?
+What is the best way to extract data from Oracle materialized views?
+How do you optimize Oracle to Spark data transfer?
+Explain the use of Oracle database links in ETL.
+How do you handle Oracle synonyms in Databricks?
+What is Sqoop and how does it compare to Spark for Oracle extraction?
+RDBMS - MySQL
+How do you configure MySQL JDBC connection in Databricks?
+What are the differences between MySQL and PostgreSQL for Spark integration?
+How do you handle MySQL AUTO_INCREMENT columns in ETL?
+Explain the use of MySQL partitioning for parallel reads.
+How do you optimize bulk inserts to MySQL from Spark?
+What are the limitations of MySQL JDBC driver?
+How do you handle MySQL spatial data types in PySpark?
+Explain the use of MySQL replication for ETL processes.
+How do you implement CDC from MySQL to Databricks?
+What is the impact of MySQL storage engines (InnoDB, MyISAM) on ETL?
+Data Architecture
+Explain the difference between data lake, data warehouse, and lakehouse.
+What is a lambda architecture and its implementation challenges?
+How do you design a scalable data architecture for healthcare?
+Explain the concept of data mesh and its principles.
+What is a data catalog and its role in data architecture?
+How do you implement master data management in Databricks?
+Explain the hub-and-spoke data architecture pattern.
+What is data federation and when to use it?
+How do you design for multi-tenancy in data platforms?
+Explain the concept of data zones (raw, curated, consumption).
+How do you implement data governance in architecture?
+What is the role of metadata management in data architecture?
+How do you design for data privacy and compliance?
+Explain the concept of logical vs physical data models.
+How do you implement data quality frameworks architecturally?
+Data Replication
+What are the different data replication strategies (snapshot, transactional, merge)?
+How do you implement full vs incremental replication?
+Explain the concept of data synchronization between systems.
+How do you handle replication conflicts?
+What is bi-directional replication and its challenges?
+How do you monitor replication lag?
+Explain the use of timestamps vs version numbers for replication.
+How do you implement near real-time replication without streaming?
+What is the role of message queues in data replication?
+How do you ensure data consistency across replicated systems?
+Database Administration Concepts
+How do you implement database backup strategies in Databricks?
+What is the role of transaction logs in data recovery?
+How do you implement database restore procedures?
+Explain database maintenance tasks for optimal performance.
+How do you monitor database health and performance?
+What are database statistics and how to maintain them?
+How do you implement database archival strategies?
+Explain the concept of database sharding.
+How do you handle database capacity planning?
+What is the role of database indexes in query optimization?
+Large Dataset Operations
+How do you count distinct values in a 100 billion row dataset efficiently?
+What strategies would you use to sort 10TB of data?
+How do you find duplicates in datasets with billions of records?
+Explain techniques for sampling large datasets.
+How do you implement top-N queries on massive datasets?
+What is the best approach for finding outliers in large data?
+How do you compute percentiles on large datasets?
+Explain strategies for data comparison between large tables.
+How do you implement fuzzy matching at scale?
+What is the best way to compute running aggregations on large data?
+Performance Troubleshooting Scenarios
+A query runs in 5 minutes on 100GB but takes 5 hours on 1TB. Troubleshoot.
+Executor memory keeps growing and jobs fail with OOM. How to diagnose?
+Jobs are slow despite having sufficient resources. What could be wrong?
+Some tasks take 10x longer than others. How do you identify the issue?
+Writes to Delta table are very slow. What optimizations would you try?
+Jobs fail intermittently with "Lost executor" errors. How to fix?
+Shuffle size is extremely large. How do you reduce it?
+Reading from JDBC source is slow. What are possible solutions?
+Aggregation queries are slow despite proper partitioning. Diagnose.
+Union operations are causing performance issues. How to optimize?
+ETL/ELT Framework Design
+How would you design a generic ETL framework in Databricks?
+Explain the components of a metadata-driven ETL framework.
+How do you implement configuration management for ETL pipelines?
+What is the role of orchestration in ETL frameworks?
+How do you implement error handling and retry logic framework-wide?
+Explain the concept of ETL vs ELT and when to use each.
+How do you design for reusability in ETL code?
+What is the role of data lineage in ETL frameworks?
+How do you implement monitoring and alerting in ETL?
+Explain the use of control tables in ETL processes.
+How do you design for parallel processing in ETL?
+What is the role of dependency management in ETL?
+How do you implement data profiling in ETL frameworks?
+Explain the concept of ETL scheduling strategies.
+How do you design ETL for disaster recovery?
+Data Mapping & Documentation
+What information should be included in data mapping documents?
+How do you document source-to-target transformations?
+Explain the importance of business rules documentation.
+How do you maintain data dictionaries for data warehouses?
+What is the role of entity-relationship diagrams in documentation?
+How do you document complex transformation logic?
+Explain the use of data lineage diagrams.
+How do you maintain documentation in agile environments?
+What tools can be used for automated documentation generation?
+How do you document data quality rules and checks?
+Operational Support
+How do you create operational support guides for production systems?
+What should be included in runbook documentation?
+How do you implement monitoring for production pipelines?
+Explain incident response procedures for data pipeline failures.
+How do you implement alerting for data quality issues?
+What is the role of SLAs in operational support?
+How do you troubleshoot production issues systematically?
+Explain the concept of root cause analysis for data issues.
+How do you implement change management for production systems?
+What metrics should be tracked for operational health?
+Business Requirements Translation
+How do you translate business requirements into technical specifications?
+What questions do you ask to understand data requirements?
+How do you handle ambiguous or conflicting requirements?
+Explain the process of requirement validation with stakeholders.
+How do you prioritize competing requirements?
+What is the role of prototyping in requirement gathering?
+How do you document assumptions and constraints?
+Explain the concept of functional vs non-functional requirements.
+How do you manage requirement changes during development?
+What is the role of user stories in agile data projects?
+Agile Development in Data Engineering
+How do you implement agile methodology for data projects?
+What is the role of sprints in data engineering?
+How do you estimate effort for data engineering tasks?
+Explain the concept of definition of done for ETL stories.
+How do you conduct sprint retrospectives for data teams?
+What is the role of daily standups in data projects?
+How do you manage technical debt in agile data engineering?
+Explain the concept of continuous integration for data pipelines.
+How do you implement version control for data assets?
+What is the role of code reviews in agile data teams?
+Product Management Collaboration
+How do you work with product managers to define data requirements?
+What is the role of data engineering in product development?
+How do you communicate technical constraints to non-technical stakeholders?
+Explain the process of capacity planning with product teams.
+How do you balance technical excellence with business timelines?
+What is the role of data engineers in product roadmap planning?
+How do you provide technical feasibility assessments?
+Explain the concept of minimum viable product (MVP) for data solutions.
+How do you manage stakeholder expectations?
+What is the role of demos in product collaboration?
+Reporting Team Collaboration
+How do you design data models to support reporting requirements?
+What is the difference between operational and analytical reporting?
+How do you optimize data for dashboard performance?
+Explain the concept of aggregate tables for reporting.
+How do you handle ad-hoc reporting requests efficiently?
+What is the role of semantic layers in reporting?
+How do you design for self-service analytics?
+Explain the importance of data refresh schedules for reports.
+How do you validate report accuracy?
+What is the role of data quality in reporting reliability?
+Team Collaboration & Mentoring
+How do you mentor junior developers on PySpark best practices?
+What code review practices do you follow?
+How do you share knowledge within the team?
+Explain the importance of documentation for team collaboration.
+How do you onboard new team members to Databricks projects?
+What is your approach to pair programming in data engineering?
+How do you handle disagreements on technical approaches?
+Explain the importance of coding standards in team environments.
+How do you promote continuous learning in your team?
+What is the role of brown bag sessions or tech talks?
+Complex Transformation Scenarios
+How would you pivot a dataset with 1000+ columns dynamically?
+Design a solution to calculate moving averages across multiple time windows.
+How do you implement complex business rules with multiple conditions?
+Explain how to flatten a hierarchical organization structure.
+How would you implement a sophisticated deduplication strategy?
+Design a solution for calculating year-over-year growth for multiple metrics.
+How do you implement complex string parsing for unstructured data?
+Explain how to generate combinations from multiple columns.
+How would you implement conditional enrichment from multiple sources?
+Design a solution for calculating weighted averages dynamically.
+Data Quality & Attention to Detail
+What data quality dimensions should be measured?
+How do you implement completeness checks in pipelines?
+Explain accuracy validation techniques for data.
+How do you measure consistency across data sources?
+What is the role of uniqueness checks in data quality?
+How do you implement timeliness monitoring?
+Explain validity checks for data domains.
+How do you detect data anomalies automatically?
+What is the role of data profiling in quality assessment?
+How do you implement data quality scorecards?
+Healthcare/LabCorp Context Questions
+How would you ensure HIPAA compliance in data pipelines?
+What considerations are important for patient data privacy?
+How do you implement audit trails for regulated data?
+Explain data retention requirements for healthcare data.
+How would you handle de-identification of patient records?
+What is the importance of data lineage in healthcare?
+How do you ensure data accuracy for clinical trials?
+Explain the concept of data validation for laboratory results.
+How would you implement data quality for pharmaceutical data?
+What are the challenges of integrating multiple healthcare data sources?
+Fast-Paced Environment Skills
+How do you prioritize multiple urgent tasks?
+What is your approach to handling production issues under pressure?
+How do you maintain code quality when deadlines are tight?
+Explain your strategy for rapid prototyping.
+How do you communicate delays or blockers effectively?

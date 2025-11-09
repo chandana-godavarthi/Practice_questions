@@ -1,0 +1,977 @@
+# SECTION 7: Unity Catalog & Security
+
+### 191. Unity Catalog Architecture and Setup
+
+Understand Unity Catalog structure and setup.
+
+```python
+# Unity Catalog Hierarchy:
+"""
+Metastore (Account-level)
+└── Catalog (Database grouping)
+    └── Schema (Database)
+        └── Tables/Views
+        └── Functions
+        └── Volumes (files)
+"""
+
+# Task 1: Create Catalog
+spark.sql("CREATE CATALOG IF NOT EXISTS production")
+spark.sql("USE CATALOG production")
+
+# Task 2: Create Schema
+spark.sql("CREATE SCHEMA IF NOT EXISTS sales_data")
+spark.sql("USE SCHEMA sales_data")
+
+# Task 3: Create tables in Unity Catalog
+spark.sql("""
+    CREATE TABLE customers (
+        customer_id BIGINT,
+        name STRING,
+        email STRING,
+        country STRING
+    ) USING DELTA
+""")
+
+# Task 4: Three-level namespace
+# Format: catalog.schema.table
+df = spark.read.table("production.sales_data.customers")
+
+# Or use qualified names in SQL
+spark.sql("""
+    SELECT * FROM production.sales_data.customers
+    WHERE country = 'USA'
+""")
+
+# Task 5: Show catalogs and schemas
+spark.sql("SHOW CATALOGS").display()
+spark.sql("SHOW SCHEMAS IN production").display()
+spark.sql("SHOW TABLES IN production.sales_data").display()
+
+# Task 6: Set default catalog and schema
+spark.sql("USE CATALOG production")
+spark.sql("USE SCHEMA sales_data")
+
+# Now can reference tables without full path
+df = spark.read.table("customers")
+
+# Task 7: Catalog properties
+spark.sql("""
+    ALTER CATALOG production 
+    SET PROPERTIES (
+        'owner' = 'data_team',
+        'created_by' = 'admin'
+    )
+""")
+
+# Task 8: Describe catalog
+spark.sql("DESCRIBE CATALOG EXTENDED production").display()
+```
+
+### 192. Unity Catalog Permissions and Grants
+
+Manage access control with Unity Catalog.
+
+```python
+# Task 1: Grant catalog-level permissions
+spark.sql("""
+    GRANT USE CATALOG ON CATALOG production 
+    TO `data-engineers`
+""")
+
+spark.sql("""
+    GRANT CREATE SCHEMA ON CATALOG production 
+    TO `data-engineers`
+""")
+
+# Task 2: Grant schema-level permissions
+spark.sql("""
+    GRANT USE SCHEMA ON SCHEMA production.sales_data 
+    TO `analysts`
+""")
+
+spark.sql("""
+    GRANT CREATE TABLE ON SCHEMA production.sales_data 
+    TO `data-engineers`
+""")
+
+# Task 3: Grant table-level permissions
+spark.sql("""
+    GRANT SELECT ON TABLE production.sales_data.customers 
+    TO `analysts`
+""")
+
+spark.sql("""
+    GRANT SELECT, MODIFY ON TABLE production.sales_data.customers 
+    TO `data-engineers`
+""")
+
+spark.sql("""
+    GRANT ALL PRIVILEGES ON TABLE production.sales_data.customers 
+    TO `admin-group`
+""")
+
+# Task 4: Grant on multiple objects
+spark.sql("""
+    GRANT SELECT ON SCHEMA production.sales_data 
+    TO `analysts`
+""")
+# Grants SELECT on all current and future tables in schema
+
+# Task 5: Revoke permissions
+spark.sql("""
+    REVOKE SELECT ON TABLE production.sales_data.customers 
+    FROM `analysts`
+""")
+
+# Task 6: Show grants
+spark.sql("""
+    SHOW GRANTS ON TABLE production.sales_data.customers
+""").display()
+
+"""
+Expected Output:
++---------------+------------+----------+--------------+
+|principal      |action_type |object    |object_type   |
++---------------+------------+----------+--------------+
+|analysts       |SELECT      |customers |TABLE         |
+|data-engineers |SELECT      |customers |TABLE         |
+|data-engineers |MODIFY      |customers |TABLE         |
+|admin-group    |ALL         |customers |TABLE         |
++---------------+------------+----------+--------------+
+"""
+
+# Task 7: Permission hierarchy
+"""
+Permissions:
+1. ALL PRIVILEGES (full control)
+2. MODIFY (UPDATE, DELETE, MERGE)
+3. SELECT (read)
+4. CREATE (create objects)
+5. USE (access catalog/schema)
+
+Hierarchy:
+ALL PRIVILEGES > MODIFY > SELECT
+"""
+
+# Task 8: Service principal grants
+spark.sql("""
+    GRANT SELECT ON TABLE production.sales_data.customers 
+    TO SERVICE_PRINCIPAL `etl-pipeline-app`
+""")
+```
+
+### 193. Row-Level Security (Row Filters)
+
+Implement row-level access control.
+
+```python
+# Task 1: Create function for row filtering
+spark.sql("""
+    CREATE FUNCTION production.sales_data.filter_by_region(region STRING)
+    RETURNS BOOLEAN
+    RETURN CASE 
+        WHEN current_user() LIKE '%region1%' THEN region = 'Region1'
+        WHEN current_user() LIKE '%region2%' THEN region = 'Region2'
+        WHEN is_account_group_member('admin') THEN TRUE
+        ELSE FALSE
+    END
+""")
+
+# Task 2: Apply row filter to table
+spark.sql("""
+    ALTER TABLE production.sales_data.sales
+    SET ROW FILTER production.sales_data.filter_by_region(region)
+""")
+
+# Task 3: Test row-level security
+# User 'user.region1@company.com' queries the table
+result = spark.sql("SELECT * FROM production.sales_data.sales")
+# Automatically filtered to only Region1 data
+
+# Task 4: Region-based filtering example
+spark.sql("""
+    CREATE FUNCTION filter_customer_region(customer_region STRING)
+    RETURNS BOOLEAN
+    RETURN 
+        CASE 
+            WHEN is_account_group_member('global-access') THEN TRUE
+            WHEN is_account_group_member('us-access') THEN customer_region = 'US'
+            WHEN is_account_group_member('eu-access') THEN customer_region = 'EU'
+            ELSE FALSE
+        END
+""")
+
+spark.sql("""
+    ALTER TABLE customers
+    SET ROW FILTER filter_customer_region(region)
+""")
+
+# Task 5: Time-based row filtering
+spark.sql("""
+    CREATE FUNCTION filter_recent_data(data_date DATE)
+    RETURNS BOOLEAN
+    RETURN 
+        CASE
+            WHEN is_account_group_member('full-history-access') THEN TRUE
+            ELSE data_date >= DATE_SUB(CURRENT_DATE(), 90)
+        END
+""")
+
+spark.sql("""
+    ALTER TABLE sales_transactions
+    SET ROW FILTER filter_recent_data(transaction_date)
+""")
+
+# Task 6: Remove row filter
+spark.sql("""
+    ALTER TABLE production.sales_data.sales
+    DROP ROW FILTER
+""")
+
+# Task 7: Show current row filter
+spark.sql("""
+    DESCRIBE TABLE EXTENDED production.sales_data.sales
+""").filter("col_name = 'Row Filter'").display()
+```
+
+### 194. Column-Level Security (Column Masks)
+
+Implement column-level access control and masking.
+
+```python
+# Task 1: Create masking function for PII
+spark.sql("""
+    CREATE FUNCTION production.sales_data.mask_email(email STRING)
+    RETURNS STRING
+    RETURN 
+        CASE
+            WHEN is_account_group_member('pii-access') THEN email
+            ELSE CONCAT('***', SUBSTRING(email, LOCATE('@', email), LENGTH(email)))
+        END
+""")
+
+# Task 2: Apply column mask
+spark.sql("""
+    ALTER TABLE production.sales_data.customers
+    ALTER COLUMN email 
+    SET MASK production.sales_data.mask_email
+""")
+
+# Task 3: Query masked data
+# User without pii-access
+result = spark.sql("SELECT customer_id, name, email FROM customers")
+
+"""
+Output:
++------------+--------+------------------+
+|customer_id |name    |email             |
++------------+--------+------------------+
+|1           |Alice   |***@company.com   |
+|2           |Bob     |***@gmail.com     |
++------------+--------+------------------+
+"""
+
+# Task 4: Phone number masking
+spark.sql("""
+    CREATE FUNCTION mask_phone(phone STRING)
+    RETURNS STRING
+    RETURN 
+        CASE
+            WHEN is_account_group_member('support-team') THEN phone
+            ELSE CONCAT('XXX-XXX-', RIGHT(phone, 4))
+        END
+""")
+
+spark.sql("""
+    ALTER TABLE customers
+    ALTER COLUMN phone
+    SET MASK mask_phone
+""")
+
+# Task 5: Salary masking with ranges
+spark.sql("""
+    CREATE FUNCTION mask_salary(salary DECIMAL(10,2))
+    RETURNS STRING
+    RETURN 
+        CASE
+            WHEN is_account_group_member('hr-full-access') THEN CAST(salary AS STRING)
+            WHEN is_account_group_member('hr-readonly') THEN
+                CASE
+                    WHEN salary < 50000 THEN '< 50K'
+                    WHEN salary < 100000 THEN '50K-100K'
+                    WHEN salary < 150000 THEN '100K-150K'
+                    ELSE '> 150K'
+                END
+            ELSE 'REDACTED'
+        END
+""")
+
+spark.sql("""
+    ALTER TABLE employees
+    ALTER COLUMN salary
+    SET MASK mask_salary
+""")
+
+# Task 6: SSN/Credit Card masking
+spark.sql("""
+    CREATE FUNCTION mask_ssn(ssn STRING)
+    RETURNS STRING
+    RETURN 
+        CASE
+            WHEN is_account_group_member('compliance-team') THEN ssn
+            ELSE CONCAT('XXX-XX-', RIGHT(ssn, 4))
+        END
+""")
+
+# Task 7: Dynamic masking based on context
+spark.sql("""
+    CREATE FUNCTION mask_based_on_purpose(data STRING, purpose STRING)
+    RETURNS STRING
+    RETURN 
+        CASE
+            WHEN purpose = 'analytics' THEN SHA2(data, 256)
+            WHEN purpose = 'support' AND is_account_group_member('support') THEN data
+            WHEN is_account_group_member('admin') THEN data
+            ELSE 'REDACTED'
+        END
+""")
+
+# Task 8: Remove column mask
+spark.sql("""
+    ALTER TABLE production.sales_data.customers
+    ALTER COLUMN email
+    DROP MASK
+""")
+```
+
+### 195. External Locations and Storage Credentials
+
+Manage external storage access in Unity Catalog.
+
+```python
+# Task 1: Create storage credential (AWS)
+spark.sql("""
+    CREATE STORAGE CREDENTIAL aws_s3_credential
+    WITH (
+        AWS_IAM_ROLE = 'arn:aws:iam::123456789012:role/DatabricksRole'
+    )
+""")
+
+# Task 2: Create storage credential (Azure)
+spark.sql("""
+    CREATE STORAGE CREDENTIAL azure_storage_credential
+    WITH (
+        AZURE_SERVICE_PRINCIPAL = '{
+            "directoryId": "tenant-id",
+            "applicationId": "app-id",
+            "clientSecret": "client-secret"
+        }'
+    )
+""")
+
+# Task 3: Create external location
+spark.sql("""
+    CREATE EXTERNAL LOCATION company_data_lake
+    URL 's3://company-datalake/data/'
+    WITH (STORAGE CREDENTIAL aws_s3_credential)
+""")
+
+spark.sql("""
+    CREATE EXTERNAL LOCATION azure_bronze_layer
+    URL 'abfss://bronze@storageaccount.dfs.core.windows.net/'
+    WITH (STORAGE CREDENTIAL azure_storage_credential)
+""")
+
+# Task 4: Grant access to external location
+spark.sql("""
+    GRANT READ FILES ON EXTERNAL LOCATION company_data_lake
+    TO `data-engineers`
+""")
+
+spark.sql("""
+    GRANT WRITE FILES ON EXTERNAL LOCATION company_data_lake
+    TO `etl-pipelines`
+""")
+
+# Task 5: Create table using external location
+spark.sql("""
+    CREATE TABLE production.sales_data.external_sales
+    LOCATION 's3://company-datalake/data/sales/'
+""")
+
+# Task 6: Read files from external location
+df = spark.read.format("parquet") \
+    .load("s3://company-datalake/data/raw/transactions/")
+
+# Task 7: List external locations
+spark.sql("SHOW EXTERNAL LOCATIONS").display()
+
+# Task 8: Update storage credential
+spark.sql("""
+    ALTER STORAGE CREDENTIAL aws_s3_credential
+    SET AWS_IAM_ROLE = 'arn:aws:iam::123456789012:role/NewRole'
+""")
+
+# Task 9: Drop external location and credential
+spark.sql("DROP EXTERNAL LOCATION IF EXISTS company_data_lake")
+spark.sql("DROP STORAGE CREDENTIAL IF EXISTS aws_s3_credential")
+```
+
+### 196. Unity Catalog Data Lineage
+
+Track data lineage and dependencies.
+
+```python
+# Task 1: Query lineage information
+lineage_df = spark.sql("""
+    SELECT 
+        source_table_full_name,
+        source_table_catalog,
+        source_table_schema,
+        source_table_name,
+        target_table_full_name,
+        target_table_catalog,
+        target_table_schema,
+        target_table_name
+    FROM system.access.table_lineage
+    WHERE target_table_name = 'customers_gold'
+""")
+
+lineage_df.display()
+
+"""
+Expected Output:
++------------------------+---------------+---------------+----------------+------------------------+
+|source_table_full_name  |source_catalog |source_schema  |source_table    |target_table_full_name  |
++------------------------+---------------+---------------+----------------+------------------------+
+|prod.raw.customers      |prod           |raw            |customers       |prod.gold.customers_gold|
+|prod.silver.customers   |prod           |silver         |customers       |prod.gold.customers_gold|
++------------------------+---------------+---------------+----------------+------------------------+
+"""
+
+# Task 2: Find all downstream dependencies
+downstream = spark.sql("""
+    SELECT DISTINCT target_table_full_name
+    FROM system.access.table_lineage
+    WHERE source_table_full_name = 'production.raw.customer_source'
+""")
+
+# Task 3: Find all upstream sources
+upstream = spark.sql("""
+    SELECT DISTINCT source_table_full_name
+    FROM system.access.table_lineage
+    WHERE target_table_full_name = 'production.gold.customer_metrics'
+""")
+
+# Task 4: Column-level lineage
+column_lineage = spark.sql("""
+    SELECT 
+        source_table_full_name,
+        source_column_name,
+        target_table_full_name,
+        target_column_name
+    FROM system.access.column_lineage
+    WHERE target_table_name = 'customers_gold'
+""")
+
+# Task 5: Complete lineage graph (multi-level)
+spark.sql("""
+    WITH RECURSIVE lineage_tree AS (
+        -- Base case: direct dependencies
+        SELECT 
+            source_table_full_name,
+            target_table_full_name,
+            1 as level
+        FROM system.access.table_lineage
+        WHERE target_table_full_name = 'production.gold.final_report'
+        
+        UNION ALL
+        
+        -- Recursive case: upstream dependencies
+        SELECT 
+            l.source_table_full_name,
+            l.target_table_full_name,
+            lt.level + 1
+        FROM system.access.table_lineage l
+        INNER JOIN lineage_tree lt 
+            ON l.target_table_full_name = lt.source_table_full_name
+        WHERE lt.level < 5  -- Prevent infinite recursion
+    )
+    SELECT * FROM lineage_tree
+    ORDER BY level, source_table_full_name
+""")
+
+# Task 6: Impact analysis - what breaks if we drop this table?
+impact_analysis = spark.sql("""
+    SELECT 
+        target_table_full_name as affected_table,
+        COUNT(*) as dependency_count
+    FROM system.access.table_lineage
+    WHERE source_table_full_name = 'production.raw.critical_source'
+    GROUP BY target_table_full_name
+    ORDER BY dependency_count DESC
+""")
+```
+
+### 197. Audit Logging and Monitoring
+
+Monitor and audit data access.
+
+```python
+# Task 1: Query audit logs
+audit_logs = spark.sql("""
+    SELECT 
+        event_time,
+        user_identity.email as user,
+        service_name,
+        action_name,
+        request_params.full_name_arg as table_accessed,
+        response.status_code
+    FROM system.access.audit
+    WHERE action_name IN ('getTable', 'readTable', 'updateTable')
+    AND event_date >= current_date() - 7
+    ORDER BY event_time DESC
+""")
+
+audit_logs.display()
+
+"""
+Expected Output:
++-------------------+------------------+---------+-------------+------------------+------------+
+|event_time         |user              |service  |action_name  |table_accessed    |status_code |
++-------------------+------------------+---------+-------------+------------------+------------+
+|2024-01-15 10:30:00|user1@company.com |unityCat |readTable    |prod.sales.orders |200         |
+|2024-01-15 10:25:00|user2@company.com |unityCat |getTable     |prod.sales.orders |200         |
+|2024-01-15 10:20:00|user3@company.com |unityCat |updateTable  |prod.sales.orders |403         |
++-------------------+------------------+---------+-------------+------------------+------------+
+"""
+
+# Task 2: Track unauthorized access attempts
+failed_access = spark.sql("""
+    SELECT 
+        event_date,
+        user_identity.email as user,
+        action_name,
+        request_params.full_name_arg as table_name,
+        response.error_message
+    FROM system.access.audit
+    WHERE response.status_code IN (403, 401)
+    AND event_date >= current_date() - 7
+    ORDER BY event_date DESC
+""")
+
+# Task 3: Most accessed tables
+popular_tables = spark.sql("""
+    SELECT 
+        request_params.full_name_arg as table_name,
+        COUNT(*) as access_count,
+        COUNT(DISTINCT user_identity.email) as unique_users
+    FROM system.access.audit
+    WHERE action_name = 'readTable'
+    AND event_date >= current_date() - 30
+    GROUP BY request_params.full_name_arg
+    ORDER BY access_count DESC
+    LIMIT 20
+""")
+
+# Task 4: User activity tracking
+user_activity = spark.sql("""
+    SELECT 
+        user_identity.email as user,
+        COUNT(*) as total_actions,
+        COUNT(DISTINCT request_params.full_name_arg) as tables_accessed,
+        MIN(event_time) as first_access,
+        MAX(event_time) as last_access
+    FROM system.access.audit
+    WHERE event_date >= current_date() - 7
+    GROUP BY user_identity.email
+    ORDER BY total_actions DESC
+""")
+
+# Task 5: Sensitive data access monitoring
+sensitive_access = spark.sql("""
+    SELECT 
+        event_time,
+        user_identity.email as user,
+        request_params.full_name_arg as table_name,
+        action_name
+    FROM system.access.audit
+    WHERE request_params.full_name_arg LIKE '%pii%'
+       OR request_params.full_name_arg LIKE '%sensitive%'
+       OR request_params.full_name_arg IN (
+           'production.hr.salaries',
+           'production.finance.accounts'
+       )
+    AND event_date >= current_date() - 7
+    ORDER BY event_time DESC
+""")
+
+# Task 6: Create alert for suspicious activity
+def check_suspicious_activity():
+    suspicious = spark.sql("""
+        SELECT 
+            user_identity.email,
+            COUNT(*) as failed_attempts,
+            COUNT(DISTINCT request_params.full_name_arg) as tables_attempted
+        FROM system.access.audit
+        WHERE response.status_code = 403
+        AND event_time >= current_timestamp() - INTERVAL 1 HOUR
+        GROUP BY user_identity.email
+        HAVING COUNT(*) > 10
+    """)
+    
+    if suspicious.count() > 0:
+        send_security_alert(suspicious)
+        return suspicious
+    return None
+
+# Task 7: Compliance reporting
+compliance_report = spark.sql("""
+    SELECT 
+        DATE_TRUNC('day', event_time) as date,
+        request_params.full_name_arg as table_name,
+        COUNT(DISTINCT user_identity.email) as unique_users,
+        COUNT(*) as total_accesses
+    FROM system.access.audit
+    WHERE request_params.full_name_arg IN (
+        SELECT table_full_name 
+        FROM system.information_schema.tables
+        WHERE table_schema = 'gdpr_regulated'
+    )
+    AND event_date >= current_date() - 90
+    GROUP BY DATE_TRUNC('day', event_time), request_params.full_name_arg
+    ORDER BY date DESC, total_accesses DESC
+""")
+```
+
+### 198. Data Sharing with Delta Sharing
+
+Share data securely across organizations.
+
+```python
+# Task 1: Create share
+spark.sql("""
+    CREATE SHARE IF NOT EXISTS customer_analytics_share
+    COMMENT 'Share customer analytics with partners'
+""")
+
+# Task 2: Add tables to share
+spark.sql("""
+    ALTER SHARE customer_analytics_share
+    ADD TABLE production.analytics.customer_metrics
+""")
+
+spark.sql("""
+    ALTER SHARE customer_analytics_share
+    ADD TABLE production.analytics.product_performance
+    PARTITION (year = '2024', month = '01')
+""")
+
+# Task 3: Create recipient
+spark.sql("""
+    CREATE RECIPIENT IF NOT EXISTS partner_company
+    USING ID 'partner-recipient-id'
+    COMMENT 'External partner organization'
+""")
+
+# Task 4: Grant access to recipient
+spark.sql("""
+    GRANT SELECT ON SHARE customer_analytics_share
+    TO RECIPIENT partner_company
+""")
+
+# Task 5: List shares
+spark.sql("SHOW SHARES").display()
+
+# Task 6: Show share details
+spark.sql("DESCRIBE SHARE customer_analytics_share").display()
+
+# Task 7: Show recipients
+spark.sql("SHOW RECIPIENTS").display()
+
+# Task 8: Consumer side - access shared data
+# Configure connection
+share_config = {
+    "share_credentials_version": 1,
+    "endpoint": "https://sharing.cloud.databricks.com",
+    "bearerToken": "<token>",
+    "expirationTime": "2024-12-31T00:00:00.000Z"
+}
+
+# Read shared table
+shared_df = spark.read.format("deltaSharing") \
+    .option("profile", share_config) \
+    .table("customer_analytics_share.customer_metrics")
+
+# Task 9: Remove table from share
+spark.sql("""
+    ALTER SHARE customer_analytics_share
+    REMOVE TABLE production.analytics.product_performance
+""")
+
+# Task 10: Revoke access
+spark.sql("""
+    REVOKE SELECT ON SHARE customer_analytics_share
+    FROM RECIPIENT partner_company
+""")
+
+# Task 11: Drop share
+spark.sql("DROP SHARE IF EXISTS customer_analytics_share")
+```
+
+### 199. Volumes for File Management
+
+Manage unstructured files in Unity Catalog.
+
+```python
+# Task 1: Create managed volume
+spark.sql("""
+    CREATE VOLUME IF NOT EXISTS production.ml_data.model_artifacts
+    COMMENT 'Storage for ML model artifacts'
+""")
+
+# Task 2: Create external volume
+spark.sql("""
+    CREATE EXTERNAL VOLUME production.ml_data.training_data
+    LOCATION 's3://company-ml-bucket/training/'
+""")
+
+# Task 3: Upload files to volume
+# Using dbutils
+dbutils.fs.cp(
+    "file:/tmp/model.pkl",
+    "/Volumes/production/ml_data/model_artifacts/model_v1.pkl"
+)
+
+# Task 4: List files in volume
+files = dbutils.fs.ls("/Volumes/production/ml_data/model_artifacts/")
+for file in files:
+    print(f"{file.name}: {file.size} bytes")
+
+# Task 5: Read file from volume
+model_path = "/Volumes/production/ml_data/model_artifacts/model_v1.pkl"
+with open(model_path, 'rb') as f:
+    model = pickle.load(f)
+
+# Task 6: Grant permissions on volume
+spark.sql("""
+    GRANT READ VOLUME ON VOLUME production.ml_data.model_artifacts
+    TO `data-scientists`
+""")
+
+spark.sql("""
+    GRANT WRITE VOLUME ON VOLUME production.ml_data.model_artifacts
+    TO `ml-engineers`
+""")
+
+# Task 7: Show volumes
+spark.sql("SHOW VOLUMES IN production.ml_data").display()
+
+# Task 8: Describe volume
+spark.sql("""
+    DESCRIBE VOLUME EXTENDED production.ml_data.model_artifacts
+""").display()
+
+# Task 9: Use volume in ML workflow
+from mlflow import log_artifact
+
+# Train model
+model = train_model(data)
+
+# Save to volume
+model_path = "/Volumes/production/ml_data/model_artifacts/model_latest.pkl"
+with open(model_path, 'wb') as f:
+    pickle.dump(model, f)
+
+# Log to MLflow
+log_artifact(model_path)
+
+# Task 10: Drop volume
+spark.sql("DROP VOLUME IF EXISTS production.ml_data.model_artifacts")
+```
+
+### 200. Information Schema Queries
+
+Query metadata about Unity Catalog objects.
+
+```python
+# Task 1: List all catalogs
+spark.sql("""
+    SELECT * FROM system.information_schema.catalogs
+""").display()
+
+# Task 2: List all schemas in a catalog
+spark.sql("""
+    SELECT 
+        catalog_name,
+        schema_name,
+        schema_owner,
+        created
+    FROM system.information_schema.schemata
+    WHERE catalog_name = 'production'
+""").display()
+
+# Task 3: List all tables with details
+spark.sql("""
+    SELECT 
+        table_catalog,
+        table_schema,
+        table_name,
+        table_type,
+        created
+    FROM system.information_schema.tables
+    WHERE table_catalog = 'production'
+    AND table_schema = 'sales_data'
+    ORDER BY table_name
+""").display()
+
+# Task 4: Get column information
+spark.sql("""
+    SELECT 
+        table_name,
+        column_name,
+        data_type,
+        is_nullable,
+        column_default
+    FROM system.information_schema.columns
+    WHERE table_catalog = 'production'
+    AND table_schema = 'sales_data'
+    AND table_name = 'customers'
+    ORDER BY ordinal_position
+""").display()
+
+# Task 5: Find tables by column name
+spark.sql("""
+    SELECT DISTINCT
+        table_catalog,
+        table_schema,
+        table_name
+    FROM system.information_schema.columns
+    WHERE column_name = 'customer_id'
+    AND table_catalog = 'production'
+""").display()
+
+# Task 6: Get table statistics
+spark.sql("""
+    SELECT 
+        table_catalog,
+        table_schema,
+        table_name,
+        num_files,
+        size_in_bytes / 1024 / 1024 / 1024 as size_gb,
+        num_rows
+    FROM system.information_schema.table_storage_statistics
+    WHERE table_catalog = 'production'
+    ORDER BY size_in_bytes DESC
+    LIMIT 20
+""").display()
+
+# Task 7: Find unused tables
+spark.sql("""
+    SELECT 
+        t.table_catalog,
+        t.table_schema,
+        t.table_name,
+        t.created,
+        DATEDIFF(CURRENT_DATE(), t.created) as days_old
+    FROM system.information_schema.tables t
+    LEFT JOIN system.access.audit a 
+        ON CONCAT(t.table_catalog, '.', t.table_schema, '.', t.table_name) 
+           = a.request_params.full_name_arg
+        AND a.event_date >= CURRENT_DATE() - 90
+    WHERE a.request_params.full_name_arg IS NULL
+    AND t.table_catalog = 'production'
+    ORDER BY days_old DESC
+""").display()
+
+# Task 8: Storage cost analysis
+spark.sql("""
+    SELECT 
+        table_schema,
+        COUNT(*) as table_count,
+        SUM(size_in_bytes) / 1024 / 1024 / 1024 as total_size_gb,
+        AVG(size_in_bytes) / 1024 / 1024 as avg_size_mb
+    FROM system.information_schema.table_storage_statistics
+    WHERE table_catalog = 'production'
+    GROUP BY table_schema
+    ORDER BY total_size_gb DESC
+""").display()
+
+# Task 9: Get all functions
+spark.sql("""
+    SELECT 
+        function_catalog,
+        function_schema,
+        function_name,
+        routine_type,
+        data_type as return_type
+    FROM system.information_schema.routines
+    WHERE function_catalog = 'production'
+""").display()
+
+# Task 10: Complete metadata inventory
+inventory = spark.sql("""
+    WITH table_info AS (
+        SELECT 
+            table_catalog,
+            table_schema,
+            table_name,
+            table_type,
+            created,
+            table_owner
+        FROM system.information_schema.tables
+    ),
+    storage_info AS (
+        SELECT 
+            table_catalog,
+            table_schema,
+            table_name,
+            num_files,
+            size_in_bytes,
+            num_rows
+        FROM system.information_schema.table_storage_statistics
+    ),
+    access_info AS (
+        SELECT 
+            request_params.full_name_arg as table_full_name,
+            MAX(event_time) as last_accessed
+        FROM system.access.audit
+        WHERE action_name = 'readTable'
+        AND event_date >= CURRENT_DATE() - 90
+        GROUP BY request_params.full_name_arg
+    )
+    SELECT 
+        t.*,
+        s.num_files,
+        s.size_in_bytes / 1024 / 1024 / 1024 as size_gb,
+        s.num_rows,
+        a.last_accessed
+    FROM table_info t
+    LEFT JOIN storage_info s 
+        ON t.table_catalog = s.table_catalog
+        AND t.table_schema = s.table_schema
+        AND t.table_name = s.table_name
+    LEFT JOIN access_info a
+        ON CONCAT(t.table_catalog, '.', t.table_schema, '.', t.table_name) = a.table_full_name
+    WHERE t.table_catalog = 'production'
+    ORDER BY s.size_in_bytes DESC
+""")
+
+inventory.display()
+```
+
+---
+
+## Should I continue with **SECTION 8: Auto Loader & Streaming**?
+
+This will cover:
+- Auto Loader (cloudFiles) setup
+- Incremental data ingestion
+- Schema inference and evolution
+- Checkpoint management
+- Structured Streaming patterns
+- Streaming aggregations
+- Trigger modes
+
+Let me know when you're ready!

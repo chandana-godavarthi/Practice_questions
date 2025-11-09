@@ -1,0 +1,798 @@
+# SECTION 6: Performance Optimization
+
+### 181. Caching Strategies in Databricks
+
+Optimize performance using different caching mechanisms.
+
+```python
+# Task 1: DataFrame caching (lazy)
+df = spark.read.format("delta").table("large_table")
+df.cache()  # or df.persist()
+
+# Trigger caching
+df.count()
+
+# Task 2: Specify storage level
+from pyspark import StorageLevel
+
+df.persist(StorageLevel.MEMORY_AND_DISK)
+# Options: MEMORY_ONLY, MEMORY_AND_DISK, DISK_ONLY, MEMORY_ONLY_SER, etc.
+
+# Task 3: Delta cache (automatic)
+spark.conf.set("spark.databricks.io.cache.enabled", "true")
+
+# Read data - automatically cached on SSD
+df = spark.read.format("delta").table("sales_data")
+result = df.filter(col("date") > "2024-01-01").count()
+
+# Task 4: Cache table in SQL
+spark.sql("CACHE TABLE sales_data")
+
+# Task 5: Uncache when done
+df.unpersist()
+spark.sql("UNCACHE TABLE sales_data")
+
+# Task 6: Monitor cache usage
+spark.sql("SHOW TABLES IN default").select("tableName", "isTemporary")
+
+# Example: Compare performance
+# Without cache
+start = time.time()
+df = spark.read.format("delta").table("large_table")
+df.filter(col("amount") > 1000).count()
+df.filter(col("amount") > 2000).count()
+print(f"Without cache: {time.time() - start} seconds")
+
+# With cache
+start = time.time()
+df = spark.read.format("delta").table("large_table")
+df.cache()
+df.count()  # Materialize cache
+df.filter(col("amount") > 1000).count()
+df.filter(col("amount") > 2000).count()
+print(f"With cache: {time.time() - start} seconds")
+
+# Expected improvement: 50-80% faster for repeated operations
+```
+
+### 182. Adaptive Query Execution (AQE)
+
+Leverage AQE for automatic optimization.
+
+```python
+# Task 1: Enable AQE (enabled by default in Databricks Runtime 7.3+)
+spark.conf.set("spark.sql.adaptive.enabled", "true")
+spark.conf.set("spark.sql.adaptive.coalescePartitions.enabled", "true")
+spark.conf.set("spark.sql.adaptive.skewJoin.enabled", "true")
+
+# Task 2: Example query that benefits from AQE
+large_df = spark.read.format("delta").table("orders")  # 10 billion rows
+small_df = spark.read.format("delta").table("customers")  # 1 million rows
+
+# AQE automatically converts to broadcast join if small enough
+result = large_df.join(small_df, "customer_id")
+
+# Task 3: Dynamic partition coalescing
+# Reads 200 partitions but coalesces to 20 for output
+df = spark.read.format("delta").table("large_table")
+result = df.filter(col("date") == "2024-01-01")  # Reduces data significantly
+result.write.format("delta").save("/output")  # AQE reduces partitions
+
+# Task 4: Skew join optimization
+# Dataset with skewed keys (some customer_ids appear millions of times)
+skewed_orders = spark.read.format("delta").table("orders")
+customers = spark.read.format("delta").table("customers")
+
+# AQE detects skew and splits large partitions
+spark.conf.set("spark.sql.adaptive.skewJoin.skewedPartitionFactor", "5")
+spark.conf.set("spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes", "256MB")
+
+result = skewed_orders.join(customers, "customer_id")
+
+# Task 5: Monitor AQE decisions
+# Look at query plan
+result.explain("extended")
+
+# Expected output shows:
+"""
+AdaptiveSparkPlan
++- BroadcastHashJoin (dynamically converted)
+   :- Exchange (coalesced from 200 to 20 partitions)
+   +- BroadcastExchange (detected small table)
+"""
+
+# Task 6: Compare with AQE off
+spark.conf.set("spark.sql.adaptive.enabled", "false")
+# Run same query - likely slower
+
+# Performance gain: 20-50% improvement on complex queries
+```
+
+### 183. Broadcast Joins
+
+Optimize joins with small tables.
+
+```python
+# Task 1: Automatic broadcast (< 10MB by default)
+large_df = spark.read.format("delta").table("transactions")  # 100GB
+small_df = spark.read.format("delta").table("products")  # 5MB
+
+# Spark automatically broadcasts small_df
+result = large_df.join(small_df, "product_id")
+
+# Task 2: Manual broadcast hint
+from pyspark.sql.functions import broadcast
+
+result = large_df.join(broadcast(small_df), "product_id")
+
+# Task 3: Configure broadcast threshold
+spark.conf.set("spark.sql.autoBroadcastJoinThreshold", "50MB")  # Default: 10MB
+
+# Task 4: Force broadcast with SQL hint
+spark.sql("""
+    SELECT /*+ BROADCAST(p) */ t.*, p.product_name
+    FROM transactions t
+    JOIN products p ON t.product_id = p.product_id
+""")
+
+# Task 5: Example - multiple broadcasts
+dim_products = spark.read.format("delta").table("dim_products")  # 8MB
+dim_customers = spark.read.format("delta").table("dim_customers")  # 12MB
+fact_sales = spark.read.format("delta").table("fact_sales")  # 500GB
+
+result = (fact_sales
+    .join(broadcast(dim_products), "product_id")
+    .join(broadcast(dim_customers), "customer_id")
+)
+
+# Task 6: When NOT to broadcast
+"""
+DON'T broadcast if:
+1. Table > 2GB (causes driver OOM)
+2. Join key is highly skewed
+3. Broadcasting both sides of join
+4. Streaming DataFrames
+"""
+
+# Anti-pattern example:
+large_df1 = spark.read.table("large_table1")  # 50GB
+large_df2 = spark.read.table("large_table2")  # 45GB
+# DON'T DO THIS:
+# result = broadcast(large_df1).join(broadcast(large_df2), "key")
+
+# Performance gain: 10x-100x faster for small dimension tables
+```
+
+### 184. Partition Pruning and Predicate Pushdown
+
+Minimize data scanning with smart filtering.
+
+```python
+# Task 1: Partition pruning with Delta
+# Create partitioned table
+df = spark.read.format("delta").table("sales_data")
+df.write.format("delta") \
+    .partitionBy("year", "month") \
+    .save("/mnt/delta/sales_partitioned")
+
+# Query with partition filter - only scans relevant partitions
+result = spark.read.format("delta").load("/mnt/delta/sales_partitioned") \
+    .filter((col("year") == 2024) & (col("month") == 1))
+
+# Only reads /year=2024/month=01/ directory
+# Skips other 23+ months
+
+# Task 2: Dynamic partition pruning (DPP)
+spark.conf.set("spark.sql.optimizer.dynamicPartitionPruning.enabled", "true")
+
+fact_sales = spark.read.format("delta").table("fact_sales")  # Partitioned by date
+dim_date = spark.read.format("delta").table("dim_date")
+
+# DPP determines which partitions to scan at runtime
+result = fact_sales.join(
+    dim_date.filter(col("quarter") == "Q1"),
+    "date_id"
+)
+
+# Task 3: Predicate pushdown to storage
+# Filter pushed to Parquet/Delta reader
+df = spark.read.format("delta").table("customers") \
+    .filter(col("country") == "USA") \
+    .filter(col("age") > 25)
+
+# Only reads relevant row groups/files
+
+# Task 4: Z-Order for better data skipping
+spark.sql("OPTIMIZE sales_data ZORDER BY (customer_id, product_id)")
+
+# Now queries filter better
+result = spark.sql("""
+    SELECT * FROM sales_data 
+    WHERE customer_id = 12345 
+    AND product_id = 67890
+""")
+
+# Task 5: Check data skipping stats
+spark.sql("DESCRIBE DETAIL sales_data").select("numFiles")
+
+result = spark.sql("""
+    SELECT * FROM sales_data 
+    WHERE date = '2024-01-01'
+""")
+
+# Check metrics
+metrics = result._jdf.queryExecution().executedPlan().metrics()
+print(f"Files scanned: {metrics['numFiles'].value}")
+print(f"Files skipped: {metrics['filesSkipped'].value}")
+
+# Expected: High skip ratio (90%+) with good partitioning/z-ordering
+```
+
+### 185. File Size Optimization
+
+Manage file sizes for optimal performance.
+
+```python
+# Task 1: Check current file sizes
+file_stats = spark.sql("""
+    SELECT 
+        COUNT(*) as num_files,
+        ROUND(AVG(size) / 1024 / 1024, 2) as avg_size_mb,
+        ROUND(MIN(size) / 1024 / 1024, 2) as min_size_mb,
+        ROUND(MAX(size) / 1024 / 1024, 2) as max_size_mb,
+        ROUND(SUM(size) / 1024 / 1024 / 1024, 2) as total_size_gb
+    FROM delta.`/mnt/delta/sales`
+""")
+file_stats.display()
+
+# Problem indicators:
+"""
+- Too many small files (< 32MB): Slow reads, metadata overhead
+- Too few large files (> 1GB): Poor parallelism
+- Optimal: 32MB - 256MB per file
+"""
+
+# Task 2: Compact small files with OPTIMIZE
+spark.sql("OPTIMIZE sales_data")
+
+# Before: 10,000 files @ 10MB each
+# After: 400 files @ 250MB each
+
+# Task 3: Configure auto-compaction
+spark.sql("""
+    ALTER TABLE sales_data 
+    SET TBLPROPERTIES (
+        'delta.autoOptimize.optimizeWrite' = 'true',
+        'delta.autoOptimize.autoCompact' = 'true'
+    )
+""")
+
+# Task 4: Control output file size during write
+spark.conf.set("spark.sql.files.maxRecordsPerFile", 1000000)
+spark.conf.set("spark.sql.files.maxPartitionBytes", "256MB")
+
+df.write.format("delta") \
+    .option("maxRecordsPerFile", 500000) \
+    .save("/output")
+
+# Task 5: Repartition before write
+# Too many partitions = too many small files
+df = spark.read.format("delta").table("large_table")
+print(f"Current partitions: {df.rdd.getNumPartitions()}")
+
+# Repartition to control file count
+df.repartition(100).write.format("delta").save("/output")
+# Results in ~100 files
+
+# Task 6: Coalesce for reducing partitions (no shuffle)
+df.coalesce(50).write.format("delta").save("/output")
+
+# Performance impact:
+"""
+Before optimization: 10,000 files, query time: 120s
+After optimization: 400 files, query time: 15s
+Improvement: 8x faster
+"""
+```
+
+### 186. Join Optimization Strategies
+
+Optimize different types of joins.
+
+```python
+# Task 1: Choose right join type
+# Broadcast Hash Join - Best for small table joins
+customers = spark.read.table("customers")  # 10MB
+orders = spark.read.table("orders")  # 100GB
+
+result = orders.join(broadcast(customers), "customer_id")
+
+# Sort Merge Join - Best for large table joins
+large_table1 = spark.read.table("large_table1")  # 100GB
+large_table2 = spark.read.table("large_table2")  # 80GB
+
+# Both tables sorted/bucketed by join key
+result = large_table1.join(large_table2, "key")
+
+# Task 2: Bucketing for repeated joins
+# Create bucketed tables
+spark.sql("""
+    CREATE TABLE orders_bucketed
+    USING DELTA
+    CLUSTERED BY (customer_id) INTO 50 BUCKETS
+    AS SELECT * FROM orders
+""")
+
+spark.sql("""
+    CREATE TABLE customers_bucketed
+    USING DELTA
+    CLUSTERED BY (customer_id) INTO 50 BUCKETS
+    AS SELECT * FROM customers
+""")
+
+# Now joins are much faster (no shuffle needed)
+result = spark.sql("""
+    SELECT * 
+    FROM orders_bucketed o
+    JOIN customers_bucketed c ON o.customer_id = c.customer_id
+""")
+
+# Task 3: Handle data skew in joins
+from pyspark.sql.functions import concat, lit, rand
+
+# Salting technique for skewed keys
+skewed_df = orders.withColumn(
+    "customer_id_salted",
+    concat(col("customer_id"), lit("_"), (rand() * 10).cast("int"))
+)
+
+customers_replicated = customers.crossJoin(
+    spark.range(10).select(col("id").alias("salt"))
+).withColumn(
+    "customer_id_salted",
+    concat(col("customer_id"), lit("_"), col("salt"))
+)
+
+result = skewed_df.join(customers_replicated, "customer_id_salted")
+
+# Task 4: Join hints in SQL
+spark.sql("""
+    SELECT /*+ MERGE(large_table1, large_table2) */
+        t1.*, t2.*
+    FROM large_table1 t1
+    JOIN large_table2 t2 ON t1.key = t2.key
+""")
+
+# Available hints:
+"""
+BROADCAST(table) - Force broadcast join
+MERGE(table) - Force sort-merge join
+SHUFFLE_HASH(table) - Force shuffle hash join
+SHUFFLE_REPLICATE_NL(table) - Force shuffle nested loop join
+"""
+
+# Task 5: Pre-aggregate before join
+# Bad: Join then aggregate
+result = sales.join(products, "product_id") \
+    .groupBy("category").agg(sum("amount"))
+
+# Good: Aggregate then join (smaller shuffle)
+sales_agg = sales.groupBy("product_id").agg(sum("amount").alias("total"))
+result = sales_agg.join(products, "product_id") \
+    .groupBy("category").agg(sum("total"))
+
+# Task 6: Bloom filter join (Databricks Runtime)
+spark.conf.set("spark.sql.optimizer.runtime.bloomFilter.enabled", "true")
+
+# Creates bloom filter on small table to filter large table before join
+large_fact = spark.read.table("fact_sales")  # 1TB
+small_dim = spark.read.table("dim_products")  # 100MB
+
+result = large_fact.join(small_dim, "product_id")
+# Bloom filter reduces fact table scanning
+```
+
+### 187. Databricks Photon Engine
+
+Leverage Photon for vectorized query execution.
+
+```python
+# Task 1: Enable Photon on cluster
+# In cluster configuration:
+{
+    "runtime_engine": "PHOTON",
+    "spark_version": "13.3.x-photon-scala2.12"
+}
+
+# Task 2: Workloads that benefit from Photon
+"""
+Best for:
+- SQL queries with complex filters/aggregations
+- Joins between large tables
+- String operations
+- JSON parsing
+- Delta table operations
+
+Not optimized for:
+- UDFs (Python/Scala)
+- RDD operations
+- Some ML operations
+"""
+
+# Task 3: Example - Compare performance
+# Create large dataset
+df = spark.range(0, 1000000000).selectExpr(
+    "id",
+    "id % 1000 as key",
+    "concat('value_', id) as value"
+)
+df.write.format("delta").save("/tmp/photon_test")
+
+# Query without Photon
+spark.conf.set("spark.databricks.photon.enabled", "false")
+start = time.time()
+result = spark.sql("""
+    SELECT key, COUNT(*), AVG(id), MAX(id)
+    FROM delta.`/tmp/photon_test`
+    WHERE id > 500000000
+    GROUP BY key
+""").collect()
+no_photon_time = time.time() - start
+
+# Query with Photon
+spark.conf.set("spark.databricks.photon.enabled", "true")
+start = time.time()
+result = spark.sql("""
+    SELECT key, COUNT(*), AVG(id), MAX(id)
+    FROM delta.`/tmp/photon_test`
+    WHERE id > 500000000
+    GROUP BY key
+""").collect()
+photon_time = time.time() - start
+
+print(f"Without Photon: {no_photon_time}s")
+print(f"With Photon: {photon_time}s")
+print(f"Speedup: {no_photon_time/photon_time:.2f}x")
+
+# Expected speedup: 2-5x for SQL workloads
+
+# Task 4: Monitor Photon usage
+spark.sql("""
+    SELECT 
+        query_id,
+        photon_time_ms,
+        total_time_ms,
+        photon_time_ms * 100.0 / total_time_ms as photon_percentage
+    FROM system.query.history
+    WHERE photon_enabled = true
+""")
+
+# Task 5: Mixed workload optimization
+# Use Photon for SQL, standard runtime for custom code
+def process_data():
+    # Heavy SQL operations (benefits from Photon)
+    df = spark.sql("""
+        SELECT 
+            customer_id,
+            SUM(amount) as total,
+            COUNT(*) as order_count
+        FROM orders
+        WHERE date >= '2024-01-01'
+        GROUP BY customer_id
+    """)
+    
+    # Custom Python UDF (doesn't benefit from Photon)
+    @udf(returnType=StringType())
+    def custom_logic(value):
+        # Complex Python logic
+        return process_value(value)
+    
+    # Minimize UDF usage for best Photon performance
+    result = df.withColumn("processed", custom_logic(col("total")))
+    return result
+```
+
+### 188. Query Optimization Techniques
+
+Apply various optimization techniques.
+
+```python
+# Task 1: Column pruning - Select only needed columns
+# Bad: Reads all columns
+df = spark.read.format("delta").table("wide_table")
+result = df.filter(col("date") == "2024-01-01").select("id", "amount")
+
+# Good: Project early
+df = spark.read.format("delta").table("wide_table").select("id", "amount", "date")
+result = df.filter(col("date") == "2024-01-01")
+
+# Task 2: Filter pushdown - Filter as early as possible
+# Bad: Filter after join
+orders = spark.read.table("orders")
+customers = spark.read.table("customers")
+result = orders.join(customers, "customer_id") \
+    .filter(col("order_date") >= "2024-01-01")
+
+# Good: Filter before join
+orders = spark.read.table("orders").filter(col("order_date") >= "2024-01-01")
+customers = spark.read.table("customers")
+result = orders.join(customers, "customer_id")
+
+# Task 3: Avoid expensive operations
+# Bad: Multiple passes over data
+df = spark.read.table("large_table")
+count = df.count()
+sum_amount = df.agg(sum("amount")).collect()[0][0]
+max_date = df.agg(max("date")).collect()[0][0]
+
+# Good: Single pass
+stats = df.agg(
+    count("*").alias("count"),
+    sum("amount").alias("sum_amount"),
+    max("date").alias("max_date")
+).collect()[0]
+
+# Task 4: Avoid UDFs when possible
+# Bad: Python UDF (row-at-a-time processing)
+@udf(returnType=StringType())
+def categorize_amount(amount):
+    if amount < 100:
+        return "low"
+    elif amount < 1000:
+        return "medium"
+    else:
+        return "high"
+
+df = df.withColumn("category", categorize_amount(col("amount")))
+
+# Good: Built-in functions (vectorized)
+df = df.withColumn("category",
+    when(col("amount") < 100, "low")
+    .when(col("amount") < 1000, "medium")
+    .otherwise("high")
+)
+
+# Task 5: Optimize window functions
+# Bad: Multiple window operations with different partitions
+w1 = Window.partitionBy("customer_id").orderBy("date")
+w2 = Window.partitionBy("product_id").orderBy("date")
+
+df = df.withColumn("row_num_customer", row_number().over(w1)) \
+    .withColumn("row_num_product", row_number().over(w2))
+# Requires 2 shuffles
+
+# Good: Combine when possible or cache intermediate results
+df_cached = df.cache()
+df1 = df_cached.withColumn("row_num_customer", row_number().over(w1))
+df2 = df_cached.withColumn("row_num_product", row_number().over(w2))
+
+# Task 6: Use SQL for complex operations
+# SQL optimizer is often better than DataFrame API for complex queries
+result = spark.sql("""
+    WITH ranked_orders AS (
+        SELECT 
+            *,
+            ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY amount DESC) as rank
+        FROM orders
+    ),
+    top_customers AS (
+        SELECT 
+            customer_id,
+            SUM(amount) as total
+        FROM ranked_orders
+        WHERE rank <= 10
+        GROUP BY customer_id
+        HAVING SUM(amount) > 10000
+    )
+    SELECT 
+        c.name,
+        tc.total,
+        RANK() OVER (ORDER BY tc.total DESC) as customer_rank
+    FROM top_customers tc
+    JOIN customers c ON tc.customer_id = c.customer_id
+""")
+```
+
+### 189. Shuffle Optimization
+
+Minimize shuffle operations for better performance.
+
+```python
+# Task 1: Understand shuffle operations
+# Operations that cause shuffle:
+"""
+- groupBy + aggregation
+- join (except broadcast join)
+- repartition / coalesce (with shuffle=True)
+- distinct
+- sortBy
+- window functions with partitionBy
+"""
+
+# Task 2: Monitor shuffle
+df = spark.read.table("large_table")
+result = df.groupBy("category").agg(sum("amount"))
+
+# Check shuffle in query plan
+result.explain()
+# Look for "Exchange" operations
+
+# Task 3: Reduce shuffle with bucketing
+# Pre-shuffle data once, benefit on all queries
+spark.sql("""
+    CREATE TABLE sales_bucketed
+    USING DELTA
+    CLUSTERED BY (customer_id) INTO 100 BUCKETS
+    AS SELECT * FROM sales
+""")
+
+# Now aggregations on customer_id don't shuffle
+result = spark.sql("""
+    SELECT customer_id, SUM(amount)
+    FROM sales_bucketed
+    GROUP BY customer_id
+""")
+
+# Task 4: Configure shuffle partitions
+# Default: 200 (often too many for small data, too few for large data)
+spark.conf.set("spark.sql.shuffle.partitions", "200")
+
+# Calculate optimal partitions
+data_size_gb = 100
+partition_size_mb = 128
+optimal_partitions = (data_size_gb * 1024) // partition_size_mb
+spark.conf.set("spark.sql.shuffle.partitions", str(optimal_partitions))
+
+# Or use AQE to adjust dynamically
+spark.conf.set("spark.sql.adaptive.enabled", "true")
+spark.conf.set("spark.sql.adaptive.coalescePartitions.enabled", "true")
+
+# Task 5: Minimize shuffle data
+# Bad: Shuffle all data then filter
+df = spark.read.table("large_table")
+result = df.groupBy("category", "subcategory").agg(sum("amount")) \
+    .filter(col("sum(amount)") > 1000)
+
+# Good: Filter before shuffle (if possible)
+# Or use HAVING in SQL
+result = spark.sql("""
+    SELECT category, subcategory, SUM(amount) as total
+    FROM large_table
+    GROUP BY category, subcategory
+    HAVING SUM(amount) > 1000
+""")
+
+# Task 6: Avoid multiple shuffles
+# Bad: Multiple groupBy operations
+df1 = df.groupBy("col1").agg(sum("amount").alias("sum1"))
+df2 = df.groupBy("col1").agg(avg("amount").alias("avg1"))
+result = df1.join(df2, "col1")
+# Shuffles data twice
+
+# Good: Single groupBy with multiple aggregations
+result = df.groupBy("col1").agg(
+    sum("amount").alias("sum1"),
+    avg("amount").alias("avg1")
+)
+# Shuffles data once
+
+# Task 7: Monitor shuffle size
+# Check Spark UI -> Stages -> Shuffle Read/Write
+# Or query system tables
+spark.sql("""
+    SELECT 
+        query_id,
+        shuffle_read_bytes / 1024 / 1024 / 1024 as shuffle_read_gb,
+        shuffle_write_bytes / 1024 / 1024 / 1024 as shuffle_write_gb
+    FROM system.query.history
+    ORDER BY shuffle_read_bytes DESC
+    LIMIT 10
+""")
+```
+
+### 190. Memory Management and Tuning
+
+Optimize memory usage for large-scale processing.
+
+```python
+# Task 1: Configure executor memory
+# In cluster configuration:
+{
+    "spark_conf": {
+        "spark.executor.memory": "16g",
+        "spark.executor.memoryOverhead": "2g",
+        "spark.driver.memory": "8g"
+    }
+}
+
+# Task 2: Memory allocation formula
+"""
+Executor Memory Breakdown:
+- Execution Memory (60%): For shuffles, joins, sorts
+- Storage Memory (40%): For caching
+- Reserved Memory (300MB): For internal use
+- Overhead Memory (10%): For off-heap allocations
+
+Example: 16GB executor
+- Execution: ~9.6GB
+- Storage: ~6.4GB
+- Reserved: 300MB
+- Overhead: ~1.6GB
+"""
+
+# Task 3: Handle OOM errors
+# Symptom: "java.lang.OutOfMemoryError: Java heap space"
+
+# Solution 1: Increase executor memory
+spark.conf.set("spark.executor.memory", "32g")
+
+# Solution 2: Reduce partition size
+spark.conf.set("spark.sql.files.maxPartitionBytes", "64MB")  # Default: 128MB
+
+# Solution 3: Increase shuffle partitions
+spark.conf.set("spark.sql.shuffle.partitions", "400")  # Default: 200
+
+# Solution 4: Spill to disk
+spark.conf.set("spark.memory.offHeap.enabled", "true")
+spark.conf.set("spark.memory.offHeap.size", "8g")
+
+# Task 4: Optimize storage memory
+# Reduce caching if memory is tight
+spark.conf.set("spark.memory.storageFraction", "0.3")  # Default: 0.5
+# More memory for execution, less for caching
+
+# Task 5: Handle skewed data causing OOM
+# Check for skew
+skew_check = spark.sql("""
+    SELECT 
+        key,
+        COUNT(*) as count,
+        SUM(size) as total_size
+    FROM large_table
+    GROUP BY key
+    ORDER BY count DESC
+    LIMIT 10
+""")
+
+# Apply salting for skewed keys
+from pyspark.sql.functions import concat, lit, floor, rand
+
+# Add salt to distribute skewed key
+df_salted = df.withColumn(
+    "key_salted",
+    concat(col("key"), lit("_"), floor(rand() * 100))
+)
+
+# Task 6: Monitor memory usage
+# Query system tables
+spark.sql("""
+    SELECT 
+        executor_id,
+        used_memory_mb,
+        max_memory_mb,
+        used_memory_mb * 100.0 / max_memory_mb as memory_usage_pct
+    FROM system.monitoring.executor_metrics
+    WHERE memory_usage_pct > 80
+""")
+
+# Task 7: Garbage collection tuning
+spark.conf.set("spark.executor.extraJavaOptions", 
+    "-XX:+UseG1GC -XX:InitiatingHeapOccupancyPercent=35"
+)
+
+# G1GC is better for large heaps (> 4GB)
+```
+
+---
+
+## Should I continue with **SECTION 7: Unity Catalog & Security**?
+
+This will cover:
+- Unity Catalog architecture
+- Table ACLs and permissions
+- Data governance
+- Secret management
+- Row-level and column-level security
+- Auditing and lineage
+
+Let me know when you're ready!

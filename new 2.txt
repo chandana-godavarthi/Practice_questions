@@ -1,0 +1,487 @@
+Core Databricks Architecture
+Explain the architecture of Databricks and how it integrates with AWS services.
+What is the difference between Databricks Runtime and Databricks SQL?
+How do you implement a multi-hop architecture (Bronze, Silver, Gold layers) in Databricks?
+Explain the concept of clusters in Databricks - standard vs high-concurrency clusters.
+What are Databricks notebooks and how do they differ from traditional Python scripts?
+How do you implement security and access controls in Databricks workspaces?
+Explain the Unity Catalog in Databricks and its benefits.
+What is the Databricks Lakehouse architecture?
+Delta Lake & Delta Tables
+What is Delta Lake and how does it differ from traditional data lakes?
+Explain ACID transactions in Delta Lake and their importance.
+How do you implement time travel in Delta tables?
+What is Delta table optimization? Explain OPTIMIZE and ZORDER commands.
+How do you handle schema evolution in Delta tables?
+What is the difference between MERGE, UPDATE, and DELETE operations in Delta?
+Explain Delta table versioning and how to rollback to previous versions.
+What is the Small File Problem and how does Delta Lake solve it?
+How do you implement Change Data Capture (CDC) using Delta tables?
+PySpark Fundamentals
+Explain the difference between RDD, DataFrame, and Dataset in Spark.
+What are transformations and actions in PySpark? Provide examples.
+Explain lazy evaluation in Spark and why it's important.
+What is the difference between narrow and wide transformations?
+How do you handle null values in PySpark DataFrames?
+Explain the difference between map() and flatMap() transformations.
+What are the different join types in PySpark and their use cases?
+How do you implement window functions in PySpark?
+PySpark Advanced Operations
+Explain partitioning in PySpark and when to use repartition() vs coalesce().
+How do you optimize shuffle operations in Spark?
+What is broadcast join and when should you use it?
+Explain caching and persistence in Spark. What's the difference?
+How do you handle skewed data in PySpark?
+What are User Defined Functions (UDFs) and why should they be used carefully?
+Explain the difference between UDF and Pandas UDF.
+How do you implement complex aggregations using groupBy() and agg()?
+ETL/ELT Pipeline Development
+How would you design a real-time data ingestion pipeline using Databricks?
+Explain how to implement incremental data processing in Databricks.
+How do you implement error handling and retry logic in Databricks pipelines?
+What is Databricks Auto Loader and when would you use it?
+How do you orchestrate multiple notebooks in Databricks?
+Explain the difference between batch and streaming processing in Databricks.
+How would you implement data validation checks in your ETL pipeline?
+Streaming & Real-time Processing
+How do you implement structured streaming in PySpark?
+Explain watermarking in Spark Structured Streaming.
+How would you integrate Kafka with Databricks for real-time data processing?
+What are the different output modes in Spark Streaming (append, complete, update)?
+How do you handle late-arriving data in streaming applications?
+Explain checkpointing in Spark Structured Streaming.
+Performance Tuning
+What are the key factors to consider for Spark job performance tuning?
+How do you identify and resolve data skewness issues?
+Explain adaptive query execution (AQE) in Spark 3.x.
+How do you optimize file sizes for better query performance?
+What is the significance of executor memory, cores, and number of executors?
+How do you monitor and debug Spark jobs in Databricks?
+Explain the Catalyst optimizer in Spark.
+How do you handle out-of-memory errors in Spark applications?
+Data Formats & Storage
+Compare Parquet, AVRO, and ORC file formats. When would you use each?
+How does columnar storage benefit analytical workloads?
+What is predicate pushdown and how does it improve performance?
+How do you implement data compression in Spark?
+Explain partition pruning and its benefits.
+Scenario-Based Questions
+Scenario: You have a 10TB dataset that needs daily processing. How would you design the pipeline?
+Scenario: Your Spark job is running slowly. Walk me through your troubleshooting process.
+Scenario: How would you migrate data from an on-premises SQL Server to Databricks?
+Scenario: Design a near real-time pipeline for ingesting medical records data with quality checks.
+Scenario: You need to process data with frequent schema changes. How would you handle it?
+Scenario: Implement a data quality framework in Databricks for healthcare data.
+Scenario: How would you handle PII/PHI data in Databricks for a healthcare company?
+Best Practices & Design Patterns
+What are the best practices for organizing code in Databricks notebooks?
+How do you implement logging and monitoring in Databricks pipelines?
+Explain the medallion architecture (Bronze-Silver-Gold) implementation.
+How do you implement unit testing for PySpark code?
+What are the best practices for parameterizing Databricks notebooks?
+Advanced Delta Lake
+How do you implement Delta Lake table constraints and what types are available?
+Explain the difference between VACUUM and OPTIMIZE in Delta Lake.
+What is Delta Lake's transaction log and how does it work?
+How do you handle concurrent writes to Delta tables?
+Explain Delta Lake's optimistic concurrency control mechanism.
+What is liquid clustering in Delta Lake and how does it improve performance?
+How do you implement slowly changing dimensions (SCD) Type 2 using Delta tables?
+What are generated columns in Delta tables and their use cases?
+How do you restore a deleted Delta table?
+Explain Delta table cloning (shallow vs deep clone) and when to use each.
+PySpark DataFrame API Deep Dive
+Explain the difference between select(), selectExpr(), and withColumn().
+How do you pivot and unpivot data in PySpark?
+What is the difference between union(), unionAll(), and unionByName()?
+How do you handle nested JSON structures in PySpark?
+Explain explode() vs posexplode() functions.
+How do you implement custom aggregation functions without UDFs?
+What is collect_list() vs collect_set() and their performance implications?
+How do you perform complex conditional transformations using when().otherwise()?
+Explain groupBy() vs rollup() vs cube() operations.
+How do you implement running totals and cumulative aggregations?
+Spark SQL & Optimization
+What is the Spark SQL execution plan and how do you read it?
+Explain physical vs logical query plans in Spark.
+How does Dynamic Partition Pruning work in Spark 3.x?
+What is Bloom Filter join and when should you use it?
+How do you force Spark to use a specific join strategy?
+Explain bucketing in Spark and its advantages over partitioning.
+What is Z-Ordering and how is it different from traditional sorting?
+How do you analyze query performance using explain() and Spark UI?
+What is the difference between Spark 2.x and Spark 3.x optimizer capabilities?
+How do you implement cost-based optimization in Spark?
+Memory Management & Configuration
+Explain Spark's memory model (storage, execution, user memory).
+What is the difference between spark.executor.memory and spark.memory.fraction?
+How do you configure off-heap memory in Spark?
+What causes "GC overhead limit exceeded" and how do you fix it?
+Explain the difference between MEMORY_ONLY, MEMORY_AND_DISK, and other storage levels.
+How do you handle large broadcast variables exceeding driver memory?
+What is spill in Spark and how do you minimize it?
+How do you configure dynamic allocation in Databricks?
+What is the role of spark.sql.shuffle.partitions and how do you tune it?
+Explain the impact of spark.default.parallelism on job performance.
+Advanced Streaming Concepts
+How do you implement exactly-once semantics in Spark Structured Streaming?
+What is the difference between trigger modes (ProcessingTime, Once, Continuous)?
+How do you handle streaming aggregations with late data?
+Explain stateful streaming operations and their memory implications.
+How do you implement stream-stream joins in Structured Streaming?
+What is foreachBatch() and when would you use it?
+How do you monitor streaming query progress and health?
+Explain the concept of micro-batching in Structured Streaming.
+How do you implement deduplication in streaming data?
+What are the differences between readStream and read operations?
+Databricks Workflows & Jobs
+How do you parameterize Databricks notebooks using widgets?
+What is the difference between Databricks Jobs and Workflows?
+How do you implement error handling across multiple notebook tasks?
+Explain job clusters vs all-purpose clusters - when to use each?
+How do you pass data between notebooks in a Databricks workflow?
+What are the best practices for scheduling Databricks jobs?
+How do you implement dependencies between tasks in Databricks workflows?
+Explain the use of Databricks dbutils and its modules.
+How do you implement alerts and notifications for job failures?
+What is the Databricks REST API and how do you use it for automation?
+Data Quality & Validation
+How would you implement data quality checks in a Databricks pipeline?
+What is Great Expectations and how do you integrate it with Databricks?
+How do you implement schema validation in streaming pipelines?
+Explain data profiling techniques in PySpark for large datasets.
+How do you detect and handle duplicate records efficiently?
+What strategies would you use to identify data drift in production?
+How do you implement data lineage tracking in Databricks?
+What is Delta Live Tables and how does it help with data quality?
+How do you implement quarantine tables for failed records?
+Explain the concept of expectations in Delta Live Tables.
+Performance Optimization Scenarios
+How do you optimize a job that's shuffling 100TB of data?
+What causes task skew and how do you diagnose it using Spark UI?
+How do you optimize joins when one dataset is much smaller than the other?
+Explain salting technique for handling data skew.
+How do you reduce serialization overhead in Spark jobs?
+What is Tungsten execution engine and its optimizations?
+How do you optimize Parquet file reads with column pruning?
+What is the impact of small files on Spark performance and solutions?
+How do you implement incremental processing to avoid full table scans?
+Explain caching strategies for iterative algorithms in Spark.
+Advanced PySpark Techniques
+How do you implement complex data type operations (arrays, maps, structs)?
+What is the difference between transform() and withColumn() for arrays?
+How do you implement recursive operations in PySpark?
+Explain how to use approx_count_distinct() for large-scale cardinality estimation.
+How do you implement custom partitioners in PySpark?
+What is the difference between Python UDF and Scala UDF performance?
+How do you use Pandas API on Spark (Pandas UDF, Pandas Function API)?
+Explain vectorized operations in PySpark and their benefits.
+How do you implement custom data sources in Spark?
+What is Arrow-based serialization and its advantages?
+Databricks Security & Governance
+How do you implement row-level and column-level security in Databricks?
+Explain the concept of secrets management in Databricks.
+How do you implement data masking for sensitive information?
+What are the different authentication methods in Databricks?
+How do you audit data access in Databricks?
+Explain credential passthrough in Databricks.
+How do you implement encryption at rest and in transit?
+What is Unity Catalog's approach to data governance?
+How do you manage access controls for different environments (dev, test, prod)?
+Explain table ACLs and their limitations.
+Integration & Interoperability
+How do you read/write data from/to Azure Blob Storage or S3?
+Explain different file read modes (permissive, dropMalformed, failFast).
+How do you integrate Databricks with external Hive metastore?
+What is JDBC connection and how do you optimize bulk reads from RDBMS?
+How do you implement change data capture from SQL Server to Databricks?
+Explain the use of foreachBatch() for writing to multiple sinks.
+How do you integrate Databricks with REST APIs for data ingestion?
+What are the considerations for reading from NoSQL databases?
+How do you implement CDC using Debezium with Databricks?
+Explain partitioned reads from JDBC sources for parallelism.
+Debugging & Troubleshooting
+How do you debug "Stage failed" errors in Spark?
+What tools would you use to identify bottlenecks in Databricks?
+How do you troubleshoot "Container killed by YARN" errors?
+Explain how to use Ganglia metrics for cluster monitoring.
+How do you identify and fix memory leaks in Spark applications?
+What causes "Executor lost" errors and how do you resolve them?
+How do you debug serialization issues in PySpark?
+Explain the use of spark.sparkContext.setLogLevel() for debugging.
+How do you analyze driver logs vs executor logs?
+What is the significance of event logs in troubleshooting?
+Real-world Healthcare Data Scenarios
+How would you design a HIPAA-compliant data pipeline in Databricks?
+How do you handle PHI (Protected Health Information) encryption and masking?
+Design a pipeline for processing HL7 or FHIR medical data formats.
+How would you implement an audit trail for data access in healthcare?
+Explain strategies for handling patient data de-identification.
+How do you ensure data quality for clinical trial data?
+Design a real-time patient monitoring data pipeline.
+How would you implement data retention policies for medical records?
+Explain approaches for handling medical imaging data at scale.
+How do you ensure reproducibility for FDA-regulated data pipelines?
+Advanced Architecture & Design
+Design a lambda architecture using Databricks for batch and real-time processing.
+How would you implement a data mesh architecture in Databricks?
+Explain the kappa architecture and its implementation in Databricks.
+How do you design a multi-tenant data platform in Databricks?
+What is your approach to disaster recovery and backup in Databricks?
+How do you implement cost optimization strategies for Databricks clusters?
+Design a CI/CD pipeline for Databricks notebooks and jobs.
+How would you implement a feature store for ML pipelines?
+Explain your approach to maintaining data freshness SLAs.
+How do you design idempotent data pipelines?
+Delta Lake Advanced Topics
+What is the transaction log checkpoint and when is it created?
+How do you implement partition evolution in Delta tables?
+Explain the RESTORE command and its use cases in Delta Lake.
+What is the difference between DESCRIBE HISTORY and DESCRIBE DETAIL?
+How do you implement data compaction strategies in Delta Lake?
+What are deletion vectors in Delta Lake and how do they improve DELETE performance?
+How do you handle schema enforcement vs schema evolution in Delta tables?
+Explain identity columns in Delta tables and their use cases.
+What is the _change_type column in Change Data Feed?
+How do you implement audit logging using Delta table history?
+What happens when you run VACUUM with retention period of 0 hours?
+How do you migrate existing Parquet tables to Delta format?
+Explain Delta table properties and how to set them.
+What is the dataChange flag in Delta operations?
+How do you implement soft deletes in Delta tables?
+PySpark SQL Functions
+Explain the difference between lit(), col(), and column().
+How do you use array_contains(), array_distinct(), and array_intersect()?
+What is the difference between concat() and concat_ws()?
+How do you implement conditional aggregations using sum(when())?
+Explain lag(), lead(), first(), and last() window functions.
+How do you use rank(), dense_rank(), and row_number() effectively?
+What is monotonically_increasing_id() and its limitations?
+How do you implement string manipulation using regexp_extract() and regexp_replace()?
+Explain coalesce() vs nvl() vs ifnull() functions.
+How do you use struct() and named_struct() for complex data types?
+What is from_json() and to_json() and their performance implications?
+How do you implement date arithmetic using date_add(), date_sub(), datediff()?
+Explain approx_percentile() and when to use it over exact percentiles.
+How do you use transform() function for array manipulations?
+What is filter() function for arrays and how does it differ from DataFrame filter?
+Databricks Cluster Configuration
+Explain the difference between Standard, High Concurrency, and Single Node clusters.
+What are cluster policies and how do you enforce them?
+How do you configure cluster libraries and their precedence order?
+What is the difference between cluster-scoped vs notebook-scoped libraries?
+Explain autoscaling behavior and its configuration parameters.
+What are spot instances and when should you use them in Databricks?
+How do you configure instance pools for faster cluster startup?
+What is Photon engine and what performance improvements does it provide?
+How do you configure GPU clusters for ML workloads?
+Explain the impact of spark.databricks.delta.optimizeWrite.enabled.
+What is the purpose of spark.databricks.adaptive.autoOptimizeShuffle.enabled?
+How do you configure credential passthrough for cluster access to cloud storage?
+What are init scripts and when would you use them?
+Explain the difference between Databricks Runtime versions.
+How do you troubleshoot cluster startup failures?
+Data Partitioning Strategies
+How do you choose the right partitioning column for a Delta table?
+What is partition overcommitment and how do you avoid it?
+Explain the trade-offs between too many vs too few partitions.
+How do you implement dynamic partition overwrite in Databricks?
+What is the difference between static and dynamic partitioning?
+How do you repartition data by multiple columns?
+Explain partition pruning and how to verify it's working.
+What is the optimal file size for partitions in Delta Lake?
+How do you handle date-based partitioning for historical data?
+What happens when you write to a partitioned table without specifying partition columns?
+How do you implement partition discovery in Databricks?
+Explain the concept of partition columns vs data columns.
+How do you drop or add partitions in Delta tables?
+What is the impact of partitioning on query performance?
+How do you implement year/month/day hierarchical partitioning?
+Join Optimization Techniques
+Explain the five types of joins in Spark (SortMergeJoin, BroadcastHashJoin, etc.).
+What is the broadcast threshold and how do you configure it?
+How do you force a broadcast join using hints?
+Explain bucket join and its prerequisites.
+What is shuffle hash join and when is it used?
+How do you optimize multiple consecutive joins?
+What is bloom filter join optimization in Spark 3.x?
+How do you handle skewed joins using salting?
+Explain the concept of replicate NL (nested loop) join.
+What is the difference between equi-join and non-equi-join performance?
+How do you optimize self-joins?
+What is the cost of cross joins and alternatives?
+How do you implement conditional joins efficiently?
+Explain join reordering in Spark's Catalyst optimizer.
+What is the impact of null values on join performance?
+File Format Optimization
+What is the internal structure of a Parquet file?
+Explain row groups, column chunks, and pages in Parquet.
+How do compression codecs (Snappy, Gzip, LZO) affect read/write performance?
+What is the difference between Parquet and ORC file formats?
+How do you optimize Parquet file sizes for better performance?
+What is predicate pushdown and which file formats support it?
+Explain statistics in Parquet files (min, max, null count).
+How do you implement partition filtering with Parquet?
+What is the role of Parquet metadata and footer?
+How do you convert between different file formats efficiently?
+What is the impact of data types on Parquet file size?
+How do you handle deeply nested structures in Parquet?
+Explain dictionary encoding in Parquet and its benefits.
+What is the difference between coalesce(1) and single partition write?
+How do you implement custom compression for specific columns?
+Databricks Utilities (dbutils)
+Explain all the modules available in dbutils.
+How do you use dbutils.fs for file system operations?
+What is the difference between dbutils.fs.ls() and dbutils.fs.mounts()?
+How do you implement secret management using dbutils.secrets?
+Explain dbutils.notebook.run() and its return value handling.
+How do you pass parameters between notebooks using dbutils.widgets?
+What are the different widget types available in Databricks?
+How do you use dbutils.notebook.exit() for workflow control?
+Explain dbutils.library functions and their use cases.
+How do you implement parallel notebook execution?
+What is dbutils.credentials used for?
+How do you handle errors in notebook workflows using dbutils?
+Explain the use of dbutils.data.summarize().
+How do you mount and unmount storage using dbutils?
+What are the limitations of dbutils in local mode?
+Advanced DataFrame Operations
+How do you implement cumulative sum without window functions?
+Explain the difference between drop() and select() for column removal.
+How do you handle complex nested schema flattening?
+What is DataFrame.rdd and when would you use it?
+How do you implement custom row-level transformations efficiently?
+Explain DataFrame.persist() vs DataFrame.cache() implementation.
+How do you sample data using sample() and sampleBy()?
+What is stratified sampling and how do you implement it?
+How do you implement data skipping using DataFrame statistics?
+Explain the use of hint() method for optimization.
+How do you implement fuzzy matching in PySpark?
+What is the difference between withColumnRenamed() and toDF()?
+How do you implement column aliasing in complex queries?
+Explain DataFrame.na functions for handling missing data.
+How do you implement one-hot encoding without ML libraries?
+Catalog & Metastore Operations
+What is the difference between managed and external tables in Databricks?
+How do you create and manage databases in Databricks?
+Explain the three-level namespace in Unity Catalog (catalog.schema.table).
+How do you implement table-level comments and metadata?
+What is the difference between CREATE TABLE and CREATE TABLE AS SELECT?
+How do you implement partitioned external tables?
+Explain the use of DESCRIBE EXTENDED command.
+How do you drop tables with and without purging data?
+What are views vs temporary views vs global temporary views?
+How do you implement materialized views in Databricks?
+Explain table statistics and how to update them.
+How do you implement table constraints (NOT NULL, CHECK)?
+What is the difference between TRUNCATE and DELETE FROM?
+How do you list all tables in a database programmatically?
+Explain database-level permissions and access control.
+PySpark RDD Operations (Legacy but Important)
+When would you use RDD instead of DataFrame?
+Explain the difference between map() and mapPartitions().
+How do you implement custom partitioning using partitionBy()?
+What is reduceByKey() vs groupByKey() and performance implications?
+How do you implement aggregateByKey() for complex aggregations?
+Explain combineByKey() and its use cases.
+How do you convert RDD to DataFrame and vice versa?
+What is pipe() function in RDD and when to use it?
+How do you implement checkpointing for RDDs?
+Explain the difference between fold() and reduce().
+Performance Monitoring & Profiling
+How do you read and interpret the Spark UI DAG visualization?
+What metrics should you monitor in the Stages tab?
+How do you identify shuffle read/write bottlenecks?
+Explain the Storage tab and memory usage metrics.
+How do you use the SQL tab to analyze query performance?
+What is the Executors tab and what metrics are important?
+How do you identify and fix stragglers in task execution?
+Explain the Timeline view in Spark UI.
+How do you export and analyze Spark event logs?
+What tools can you use for profiling PySpark applications?
+How do you identify memory pressure in executors?
+Explain the meaning of GC time in task metrics.
+How do you monitor data locality in Spark jobs?
+What is task deserialization time and how to reduce it?
+How do you identify inefficient UDFs using Spark UI?
+Data Modeling & Schema Design
+How would you design a star schema in Delta Lake?
+Explain the difference between wide vs narrow tables.
+How do you implement Type 1 vs Type 2 SCDs in Delta?
+What are the best practices for choosing data types?
+How do you implement surrogate keys in Databricks?
+Explain denormalization strategies for analytical workloads.
+How do you handle many-to-many relationships in Delta tables?
+What is a bridge table and when would you use it?
+How do you implement temporal tables in Delta Lake?
+Explain the concept of dimension and fact tables.
+How do you handle late-arriving dimensions?
+What is a junk dimension and when to use it?
+How do you implement mini-dimensions for large dimensions?
+Explain the role of conforming dimensions.
+How do you design for incremental loads vs full loads?
+Advanced SQL in Databricks
+How do you use CTEs (Common Table Expressions) for complex queries?
+Explain the use of LATERAL VIEW with explode().
+How do you implement recursive queries in Spark SQL?
+What is the TABLESAMPLE clause and its use cases?
+How do you use CASE WHEN for complex conditional logic?
+Explain the difference between HAVING and WHERE clauses.
+How do you implement correlated subqueries in Spark SQL?
+What are SQL user-defined functions (UDFs) in Databricks?
+How do you use QUALIFY clause for window function filtering?
+Explain the use of PIVOT and UNPIVOT in SQL.
+How do you implement dynamic SQL in Databricks notebooks?
+What is the INLINE table function and its use?
+How do you use CROSS APPLY equivalent in Spark SQL?
+Explain the use of set operators (UNION, INTERSECT, EXCEPT).
+How do you implement conditional aggregation in SQL?
+ETL Design Patterns
+How do you implement idempotent data pipelines?
+Explain the upsert pattern using Delta MERGE.
+How do you handle duplicate records in ETL pipelines?
+What is the medallion architecture and its benefits?
+How do you implement data lineage in Databricks?
+Explain the concept of watermark tables for incremental loads.
+How do you implement error handling and dead letter queues?
+What is the strangler pattern for legacy system migration?
+How do you implement data validation gates in pipelines?
+Explain the use of staging tables in ETL processes.
+How do you handle data reconciliation between source and target?
+What is the best way to implement full vs incremental refresh logic?
+How do you implement multi-source data integration?
+Explain strategies for handling late-arriving data (non-streaming).
+How do you implement data archival strategies?
+Testing & Code Quality
+How do you unit test PySpark transformations?
+What is the pytest-spark framework and how to use it?
+How do you mock data sources for testing?
+Explain strategies for testing UDFs.
+How do you implement integration testing for Databricks pipelines?
+What are the best practices for code organization in notebooks?
+How do you implement parameterized testing for ETL logic?
+Explain the use of DataFrame assertions in tests.
+How do you test performance of Spark jobs?
+What is the role of code reviews in Databricks development?
+Cost Optimization
+How do you optimize cluster usage to reduce costs?
+What strategies would you use to minimize data storage costs?
+How does file size impact storage and compute costs?
+Explain the cost implications of different cluster types.
+How do you implement auto-termination for idle clusters?
+What is the impact of data retention on costs?
+How do you optimize job scheduling to utilize resources efficiently?
+Explain the cost benefits of spot instances.
+How do you monitor and track Databricks usage costs?
+What are the cost considerations for multi-region deployments?
+Scenario-Based Problem Solving
+You have a 50 million row table join with a 10 billion row table. Optimize this.
+How would you deduplicate 1TB of data based on multiple columns?
+Design a solution to process 100GB daily incremental files from 1000+ sources.
+How do you migrate 100TB from Oracle to Delta Lake efficiently?
+Implement a solution to find records present in Table A but not in Table B (10TB each).
+How would you flatten a deeply nested JSON with 20+ levels?
+Design a pipeline to handle files with inconsistent schemas.
+How do you process data when partition column values are missing?
+Implement a solution to merge 10,000 small files into optimal sizes.
+How would you implement data quality checks on 500 columns?

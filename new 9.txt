@@ -1,0 +1,1707 @@
+# Comprehensive Databricks Interview Questions
+
+## SECTION 1: Delta Lake Fundamentals
+
+### 146. Create Delta Table with Different Methods
+
+Create Delta tables using various approaches.
+
+```python
+# Method 1: Using DataFrame API
+df = spark.read.csv("/path/to/data.csv", header=True, inferSchema=True)
+df.write.format("delta").save("/mnt/delta/employees")
+
+# Method 2: Using SQL
+spark.sql("""
+    CREATE TABLE employees
+    USING DELTA
+    LOCATION '/mnt/delta/employees'
+""")
+
+# Method 3: Create managed table
+df.write.format("delta").saveAsTable("employees")
+
+# Method 4: CTAS (Create Table As Select)
+spark.sql("""
+    CREATE TABLE employees_copy
+    USING DELTA
+    AS SELECT * FROM employees
+""")
+
+Question: What's the difference between managed and external tables?
+```
+
+### 147. Delta Time Travel
+
+Query historical versions of Delta tables.
+
+```python
+# Current Delta Table
++------+--------+-----+--------+------------+
+|emp_id|name    |dept |salary  |updated_at  |
++------+--------+-----+--------+------------+
+|1     |Alice   |IT   |90000   |2024-01-15  |
+|2     |Bob     |HR   |65000   |2024-01-15  |
++------+--------+-----+--------+------------+
+
+# Task 1: Query data as of specific version
+df = spark.read.format("delta").option("versionAsOf", 2).load("/mnt/delta/employees")
+
+# Task 2: Query data as of timestamp
+df = spark.read.format("delta").option("timestampAsOf", "2024-01-01").load("/mnt/delta/employees")
+
+# Task 3: Show table history
+spark.sql("DESCRIBE HISTORY employees")
+
+Expected Output:
++-------+-------------------+-----------+--------+
+|version|timestamp          |operation  |userName|
++-------+-------------------+-----------+--------+
+|3      |2024-01-15 10:00:00|MERGE      |admin   |
+|2      |2024-01-10 09:00:00|UPDATE     |admin   |
+|1      |2024-01-05 08:00:00|WRITE      |admin   |
+|0      |2024-01-01 07:00:00|CREATE     |admin   |
++-------+-------------------+-----------+--------+
+
+# Task 4: Restore to previous version
+spark.sql("RESTORE TABLE employees TO VERSION AS OF 2")
+```
+
+### 148. Delta Merge (UPSERT) Operation
+
+Implement SCD Type 1 using MERGE.
+
+```python
+# Target Table (existing data)
++------+--------+-----+--------+
+|emp_id|name    |dept |salary  |
++------+--------+-----+--------+
+|1     |Alice   |IT   |80000   |
+|2     |Bob     |HR   |60000   |
+|3     |Charlie |Sales|70000   |
++------+--------+-----+--------+
+
+# Source Table (updates and new records)
++------+--------+-----+--------+
+|emp_id|name    |dept |salary  |
++------+--------+-----+--------+
+|1     |Alice   |IT   |85000   |
+|2     |Bob     |IT   |65000   |
+|4     |David   |Sales|75000   |
++------+--------+-----+--------+
+
+# MERGE Statement
+spark.sql("""
+    MERGE INTO employees AS target
+    USING updates AS source
+    ON target.emp_id = source.emp_id
+    WHEN MATCHED THEN
+        UPDATE SET
+            target.dept = source.dept,
+            target.salary = source.salary
+    WHEN NOT MATCHED THEN
+        INSERT (emp_id, name, dept, salary)
+        VALUES (source.emp_id, source.name, source.dept, source.salary)
+""")
+
+Expected Output:
++------+--------+-----+--------+
+|emp_id|name    |dept |salary  |
++------+--------+-----+--------+
+|1     |Alice   |IT   |85000   |
+|2     |Bob     |IT   |65000   |
+|3     |Charlie |Sales|70000   |
+|4     |David   |Sales|75000   |
++------+--------+-----+--------+
+
+# Task: Add conditional update (only update if salary increased)
+# Add DELETE for non-matching records
+```
+
+### 149. Delta Optimize and Z-Order
+
+Optimize Delta tables for query performance.
+
+```python
+# Current table stats
+spark.sql("DESCRIBE DETAIL employees")
++-------------------+----------+
+|numFiles           |sizeInBytes|
++-------------------+----------+
+|1250               |5.2 GB    |
++-------------------+----------+
+
+# Task 1: Compact small files
+spark.sql("OPTIMIZE employees")
+
+# Task 2: Z-Order by frequently filtered columns
+spark.sql("OPTIMIZE employees ZORDER BY (dept, join_date)")
+
+# Task 3: Show optimization results
+spark.sql("DESCRIBE HISTORY employees LIMIT 1")
+
+Expected improvements:
+- Files reduced from 1250 to ~50
+- Query performance improved by 60%
+
+# Task 4: Auto-optimize configuration
+spark.sql("""
+    ALTER TABLE employees 
+    SET TBLPROPERTIES (
+        'delta.autoOptimize.optimizeWrite' = 'true',
+        'delta.autoOptimize.autoCompact' = 'true'
+    )
+""")
+```
+
+### 150. Delta Vacuum Operation
+
+Clean up old files to save storage.
+
+```python
+# Show table versions
+spark.sql("DESCRIBE HISTORY employees")
+
+# Task 1: Dry run to see what will be deleted
+spark.sql("VACUUM employees RETAIN 168 HOURS DRY RUN")
+
+Expected Output:
++------------------------------------------------+
+|path                                            |
++------------------------------------------------+
+|/delta/employees/part-00001-v0.snappy.parquet  |
+|/delta/employees/part-00002-v1.snappy.parquet  |
++------------------------------------------------+
+
+# Task 2: Actually vacuum (delete files older than 7 days)
+spark.sql("VACUUM employees RETAIN 168 HOURS")
+
+# Task 3: Set retention period (be careful!)
+spark.conf.set("spark.databricks.delta.retentionDurationCheck.enabled", "false")
+spark.sql("VACUUM employees RETAIN 0 HOURS")
+
+# Question: Why should you be careful with VACUUM?
+# Answer: It permanently deletes files, affecting time travel capability
+```
+
+### 151. Delta Schema Evolution
+
+Handle schema changes automatically.
+
+```python
+# Original Schema
++------+--------+-----+--------+
+|emp_id|name    |dept |salary  |
++------+--------+-----+--------+
+
+# New data with additional column
+new_df = spark.createDataFrame([
+    (5, "Eve", "IT", 80000, "eve@company.com")
+], ["emp_id", "name", "dept", "salary", "email"])
+
+# Task 1: Append with mergeSchema
+new_df.write.format("delta") \
+    .mode("append") \
+    .option("mergeSchema", "true") \
+    .save("/mnt/delta/employees")
+
+# Task 2: Overwrite with schema evolution
+new_df.write.format("delta") \
+    .mode("overwrite") \
+    .option("overwriteSchema", "true") \
+    .save("/mnt/delta/employees")
+
+# Task 3: Add column using ALTER
+spark.sql("ALTER TABLE employees ADD COLUMN email STRING")
+
+# Task 4: Change column data type
+spark.sql("ALTER TABLE employees ALTER COLUMN salary TYPE BIGINT")
+
+# Task 5: Rename column
+spark.sql("ALTER TABLE employees RENAME COLUMN dept TO department")
+```
+
+### 152. Delta Change Data Feed (CDF)
+
+Track row-level changes in Delta tables.
+
+```python
+# Enable CDF on table
+spark.sql("""
+    ALTER TABLE employees 
+    SET TBLPROPERTIES (delta.enableChangeDataFeed = true)
+""")
+
+# Perform operations
+spark.sql("UPDATE employees SET salary = salary * 1.1 WHERE dept = 'IT'")
+spark.sql("DELETE FROM employees WHERE emp_id = 3")
+spark.sql("INSERT INTO employees VALUES (5, 'Eve', 'HR', 70000)")
+
+# Read changes
+changes_df = spark.read.format("delta") \
+    .option("readChangeFeed", "true") \
+    .option("startingVersion", 5) \
+    .load("/mnt/delta/employees")
+
+Expected Output:
++------+--------+-----+--------+-------------+-----------+
+|emp_id|name    |dept |salary  |_change_type |_commit_version|
++------+--------+-----+--------+-------------+-----------+
+|1     |Alice   |IT   |88000   |update_preimage|5        |
+|1     |Alice   |IT   |96800   |update_postimage|5       |
+|3     |Charlie |Sales|70000   |delete       |6          |
+|5     |Eve     |HR   |70000   |insert       |7          |
++------+--------+-----+--------+-------------+-----------+
+
+# Use case: Incremental ETL, audit trail, CDC replication
+```
+
+### 153. Delta Constraints
+
+Add data quality constraints to Delta tables.
+
+```python
+# Task 1: Add NOT NULL constraint
+spark.sql("""
+    ALTER TABLE employees 
+    ADD CONSTRAINT emp_id_not_null 
+    CHECK (emp_id IS NOT NULL)
+""")
+
+# Task 2: Add CHECK constraint
+spark.sql("""
+    ALTER TABLE employees 
+    ADD CONSTRAINT salary_positive 
+    CHECK (salary > 0)
+""")
+
+# Task 3: Add complex constraint
+spark.sql("""
+    ALTER TABLE employees 
+    ADD CONSTRAINT valid_dept 
+    CHECK (dept IN ('IT', 'HR', 'Sales', 'Finance'))
+""")
+
+# Task 4: Try to insert invalid data
+spark.sql("INSERT INTO employees VALUES (6, 'Frank', 'Marketing', -5000)")
+# Result: Error - CHECK constraint salary_positive violated
+
+# Task 5: Show constraints
+spark.sql("SHOW TBLPROPERTIES employees")
+
+# Task 6: Drop constraint
+spark.sql("ALTER TABLE employees DROP CONSTRAINT salary_positive")
+```
+
+### 154. Delta Clone (Shallow and Deep)
+
+Create table clones for testing or backup.
+
+```python
+# Task 1: Create shallow clone (metadata only)
+spark.sql("""
+    CREATE TABLE employees_clone
+    SHALLOW CLONE employees
+""")
+# Uses ~0 storage, points to same data files
+
+# Task 2: Create deep clone (full copy)
+spark.sql("""
+    CREATE TABLE employees_backup
+    DEEP CLONE employees
+""")
+# Full independent copy
+
+# Task 3: Clone at specific version
+spark.sql("""
+    CREATE TABLE employees_v2
+    SHALLOW CLONE employees
+    VERSION AS OF 2
+""")
+
+# Task 4: Clone with location
+spark.sql("""
+    CREATE TABLE employees_test
+    SHALLOW CLONE employees
+    LOCATION '/mnt/delta/test/employees'
+""")
+
+# Use cases:
+# - Testing without affecting production
+# - Creating staging environments
+# - Quick backups before major changes
+```
+
+### 155. Delta Table Properties
+
+Configure Delta table behavior.
+
+```python
+# Task 1: Set table properties
+spark.sql("""
+    ALTER TABLE employees SET TBLPROPERTIES (
+        'delta.logRetentionDuration' = '30 days',
+        'delta.deletedFileRetentionDuration' = '7 days',
+        'delta.enableChangeDataFeed' = 'true',
+        'delta.autoOptimize.optimizeWrite' = 'true',
+        'delta.autoOptimize.autoCompact' = 'true',
+        'delta.checkpoint.writeStatsAsJson' = 'false',
+        'delta.checkpoint.writeStatsAsStruct' = 'true'
+    )
+""")
+
+# Task 2: Set column comments
+spark.sql("""
+    ALTER TABLE employees 
+    ALTER COLUMN salary 
+    COMMENT 'Annual salary in USD'
+""")
+
+# Task 3: Set table comment
+spark.sql("""
+    COMMENT ON TABLE employees 
+    IS 'Employee master table with compensation data'
+""")
+
+# Task 4: View properties
+spark.sql("SHOW TBLPROPERTIES employees")
+
+# Task 5: Describe extended
+spark.sql("DESCRIBE EXTENDED employees")
+```
+
+---
+
+## SECTION 2: Databricks Architecture & Clusters
+
+### 156. Cluster Configuration Best Practices
+
+Configure clusters for different workloads.
+
+```python
+# Question 1: All-Purpose vs Job Cluster
+# When to use each?
+
+All-Purpose Cluster:
+- Interactive development
+- Ad-hoc analysis
+- Notebook exploration
+- Cost: Higher (always running)
+
+Job Cluster:
+- Scheduled jobs
+- Production workloads
+- Automated pipelines
+- Cost: Lower (terminated after job)
+
+# Question 2: Choose appropriate cluster size
+"""
+Workload: Daily ETL processing 100GB data
+Options:
+A) Single node cluster
+B) 2 workers (Standard_DS3_v2)
+C) 10 workers (Standard_DS3_v2)
+D) 50 workers (Standard_DS3_v2)
+
+Answer: C - Balance between parallelism and cost
+"""
+
+# Question 3: Configure cluster with Python API
+from databricks_cli.sdk import ClusterService
+
+cluster_config = {
+    "cluster_name": "production-etl",
+    "spark_version": "13.3.x-scala2.12",
+    "node_type_id": "Standard_DS3_v2",
+    "num_workers": 10,
+    "autoscale": {
+        "min_workers": 5,
+        "max_workers": 20
+    },
+    "spark_conf": {
+        "spark.databricks.delta.optimizeWrite.enabled": "true",
+        "spark.databricks.delta.autoCompact.enabled": "true"
+    },
+    "autotermination_minutes": 30
+}
+```
+
+### 157. Databricks Runtime Selection
+
+Choose appropriate runtime for workload.
+
+```python
+# Available Runtimes:
+"""
+1. Standard Runtime
+   - General purpose Spark workloads
+   - Machine learning libraries
+   
+2. ML Runtime
+   - Pre-installed ML libraries (TensorFlow, PyTorch, etc.)
+   - GPU support
+   - MLflow integration
+   
+3. Photon Runtime
+   - Vectorized query engine
+   - 3x faster for SQL/DataFrame operations
+   - Additional cost
+   
+4. Light Runtime
+   - Faster startup (< 1 minute)
+   - Smaller, more efficient
+   - For lightweight workloads
+"""
+
+# Question: Match runtime to use case
+use_cases = {
+    "Daily sales aggregation (SQL)": "Photon Runtime",
+    "Deep learning model training": "ML Runtime with GPU",
+    "Simple file transformation": "Light Runtime",
+    "Complex Spark streaming": "Standard Runtime"
+}
+```
+
+### 158. Cluster Autoscaling Configuration
+
+Optimize cluster scaling behavior.
+
+```python
+# Task 1: Configure autoscaling
+cluster_config = {
+    "autoscale": {
+        "min_workers": 2,
+        "max_workers": 10
+    }
+}
+
+# Task 2: Enhanced autoscaling (Databricks specific)
+spark.conf.set("spark.databricks.aggressiveWindowDownS", "300")
+
+# Question: When does cluster scale up/down?
+"""
+Scale Up:
+- Task queue builds up
+- CPU/Memory utilization > 80%
+- Shuffle data grows
+
+Scale Down:
+- Tasks complete
+- Idle for configured duration
+- Resource utilization < 40%
+"""
+
+# Task 3: Monitor autoscaling
+spark.sql("SELECT * FROM system.compute.cluster_autoscaling_events")
+
+# Task 4: Spot instance configuration
+cluster_config = {
+    "spot_instances": {
+        "use_spot_instances": True,
+        "max_spot_percentage": 80,
+        "spot_bid_max_price": 100
+    }
+}
+```
+
+### 159. Init Scripts for Cluster Customization
+
+Run custom scripts on cluster startup.
+
+```bash
+# Task 1: Create init script in DBFS
+# dbfs:/databricks/init_scripts/install_libraries.sh
+
+#!/bin/bash
+# Install custom Python packages
+pip install custom-package==1.0.0
+
+# Set environment variables
+export CUSTOM_VAR="production"
+
+# Download configuration files
+wget https://config.company.com/app.conf -O /etc/app.conf
+
+# Configure logging
+echo "log4j.rootLogger=WARN, console" > /etc/spark/conf/log4j.properties
+```
+
+```python
+# Task 2: Configure cluster with init script
+cluster_config = {
+    "init_scripts": [
+        {
+            "dbfs": {
+                "destination": "dbfs:/databricks/init_scripts/install_libraries.sh"
+            }
+        }
+    ]
+}
+
+# Task 3: Multiple init scripts (order matters)
+cluster_config = {
+    "init_scripts": [
+        {"dbfs": {"destination": "dbfs:/init/01_install_deps.sh"}},
+        {"dbfs": {"destination": "dbfs:/init/02_configure_env.sh"}},
+        {"dbfs": {"destination": "dbfs:/init/03_mount_storage.sh"}}
+    ]
+}
+
+# Task 4: Check init script logs
+%fs ls dbfs:/cluster-logs/<cluster-id>/init_scripts/
+```
+
+### 160. Cluster Pools
+
+Pre-configure instances for faster startup.
+
+```python
+# Task 1: Create cluster pool
+pool_config = {
+    "instance_pool_name": "shared-pool",
+    "node_type_id": "Standard_DS3_v2",
+    "idle_instance_autotermination_minutes": 15,
+    "min_idle_instances": 2,
+    "max_capacity": 20
+}
+
+# Task 2: Create cluster using pool
+cluster_config = {
+    "cluster_name": "pool-cluster",
+    "instance_pool_id": "pool-id-123",
+    "num_workers": 5
+}
+
+# Benefits:
+"""
+1. Faster cluster startup (2-3 min vs 5-7 min)
+2. Cost savings on instance startup/shutdown
+3. Shared across workspaces
+4. Pre-warmed instances
+"""
+
+# Task 3: Monitor pool usage
+spark.sql("SELECT * FROM system.compute.instance_pool_usage")
+```
+
+---
+
+## SECTION 3: DBFS and Storage Management
+
+### 161. DBFS File Operations
+
+Manage files in Databricks File System.
+
+```python
+# Task 1: List files
+dbutils.fs.ls("dbfs:/mnt/data/")
+
+# Task 2: Create directory
+dbutils.fs.mkdirs("dbfs:/mnt/output/processed/")
+
+# Task 3: Copy files
+dbutils.fs.cp("dbfs:/mnt/data/source.csv", "dbfs:/mnt/data/backup.csv")
+
+# Task 4: Move files
+dbutils.fs.mv("dbfs:/mnt/temp/file.csv", "dbfs:/mnt/archive/file.csv")
+
+# Task 5: Delete files
+dbutils.fs.rm("dbfs:/mnt/temp/", recurse=True)
+
+# Task 6: Read file content
+content = dbutils.fs.head("dbfs:/mnt/config/app.conf", 1000)
+
+# Task 7: Write file
+dbutils.fs.put("dbfs:/mnt/config/settings.txt", "key=value", overwrite=True)
+
+# Task 8: Get file info
+file_info = dbutils.fs.ls("dbfs:/mnt/data/large_file.csv")
+print(f"Size: {file_info[0].size} bytes")
+```
+
+### 162. Mount Azure/AWS/GCP Storage
+
+Connect external storage to Databricks.
+
+```python
+# Task 1: Mount Azure Blob Storage
+configs = {
+    "fs.azure.account.key.<storage-account>.blob.core.windows.net": 
+    dbutils.secrets.get(scope="azure", key="storage-key")
+}
+
+dbutils.fs.mount(
+    source="wasbs://<container>@<storage-account>.blob.core.windows.net",
+    mount_point="/mnt/data",
+    extra_configs=configs
+)
+
+# Task 2: Mount Azure Data Lake Gen2 (using Service Principal)
+configs = {
+    "fs.azure.account.auth.type": "OAuth",
+    "fs.azure.account.oauth.provider.type": 
+    "org.apache.hadoop.fs.azurebfs.oauth2.ClientCredsTokenProvider",
+    "fs.azure.account.oauth2.client.id": "<application-id>",
+    "fs.azure.account.oauth2.client.secret": 
+    dbutils.secrets.get(scope="azure", key="service-principal-secret"),
+    "fs.azure.account.oauth2.client.endpoint": 
+    "https://login.microsoftonline.com/<tenant-id>/oauth2/token"
+}
+
+dbutils.fs.mount(
+    source="abfss://<container>@<storage-account>.dfs.core.windows.net/",
+    mount_point="/mnt/adls",
+    extra_configs=configs
+)
+
+# Task 3: Mount AWS S3
+dbutils.fs.mount(
+    source="s3a://<bucket-name>",
+    mount_point="/mnt/s3",
+    extra_configs={
+        "fs.s3a.access.key": dbutils.secrets.get(scope="aws", key="access-key"),
+        "fs.s3a.secret.key": dbutils.secrets.get(scope="aws", key="secret-key")
+    }
+)
+
+# Task 4: List mounts
+dbutils.fs.mounts()
+
+# Task 5: Unmount
+dbutils.fs.unmount("/mnt/data")
+
+# Task 6: Refresh mount (after credential rotation)
+dbutils.fs.refreshMounts()
+```
+
+### 163. Unity Catalog External Locations
+
+Modern approach to external storage access.
+
+```python
+# Task 1: Create external location (SQL)
+spark.sql("""
+    CREATE EXTERNAL LOCATION my_external_location
+    URL 's3://my-bucket/data/'
+    WITH (STORAGE CREDENTIAL my_aws_credential)
+""")
+
+# Task 2: Create storage credential
+spark.sql("""
+    CREATE STORAGE CREDENTIAL my_aws_credential
+    WITH (AWS_IAM_ROLE = 'arn:aws:iam::123456789:role/DatabricksRole')
+""")
+
+# Task 3: Grant access
+spark.sql("""
+    GRANT READ FILES, WRITE FILES 
+    ON EXTERNAL LOCATION my_external_location 
+    TO `data-engineers`
+""")
+
+# Task 4: Use external location
+df = spark.read.parquet("s3://my-bucket/data/table/")
+
+# Benefits over mounting:
+"""
+1. Fine-grained access control
+2. Better governance and auditing
+3. No cluster-specific configuration
+4. Works across workspaces
+"""
+```
+
+### 164. Manage Secrets
+
+Securely store credentials and API keys.
+
+```python
+# Task 1: Create secret scope (using Databricks CLI)
+# databricks secrets create-scope --scope production
+
+# Task 2: Add secrets
+# databricks secrets put --scope production --key db-password
+
+# Task 3: Access secrets in notebook
+db_password = dbutils.secrets.get(scope="production", key="db-password")
+
+# Task 4: List secret scopes
+dbutils.secrets.listScopes()
+
+# Task 5: List secrets in scope
+dbutils.secrets.list(scope="production")
+
+# Task 6: Use secrets in connection strings
+jdbc_url = "jdbc:postgresql://host:5432/db"
+connection_properties = {
+    "user": dbutils.secrets.get(scope="production", key="db-user"),
+    "password": dbutils.secrets.get(scope="production", key="db-password"),
+    "driver": "org.postgresql.Driver"
+}
+
+df = spark.read.jdbc(jdbc_url, "employees", properties=connection_properties)
+
+# Best Practices:
+"""
+1. Never hardcode credentials
+2. Use Azure Key Vault-backed scopes in production
+3. Rotate secrets regularly
+4. Grant minimal scope access
+"""
+```
+
+### 165. Databricks File Upload and Download
+
+Upload/download files between local and DBFS.
+
+```python
+# Task 1: Upload file from local to DBFS (UI method)
+# Use Data > Upload Data UI
+
+# Task 2: Upload using dbutils
+# Note: This works in notebooks
+dbutils.fs.cp("file:/tmp/local_file.csv", "dbfs:/mnt/data/uploaded.csv")
+
+# Task 3: Download file to driver node
+dbutils.fs.cp("dbfs:/mnt/data/results.csv", "file:/tmp/results.csv")
+
+# Task 4: Upload using Databricks CLI
+# databricks fs cp local_file.csv dbfs:/mnt/data/
+
+# Task 5: Bulk upload directory
+# databricks fs cp -r local_directory/ dbfs:/mnt/data/directory/
+
+# Task 6: Download to notebook for display
+file_content = dbutils.fs.head("dbfs:/mnt/data/small_file.txt")
+print(file_content)
+```
+
+---
+
+## SECTION 4: Databricks Workflows & Jobs
+
+### 166. Create Multi-Task Databricks Job
+
+Orchestrate complex workflows.
+
+```python
+# Job Configuration (JSON)
+{
+    "name": "Daily ETL Pipeline",
+    "tasks": [
+        {
+            "task_key": "ingest_data",
+            "notebook_task": {
+                "notebook_path": "/Notebooks/01_Ingest",
+                "base_parameters": {
+                    "date": "{{job.start_time}}"
+                }
+            },
+            "new_cluster": {
+                "spark_version": "13.3.x-scala2.12",
+                "node_type_id": "Standard_DS3_v2",
+                "num_workers": 5
+            }
+        },
+        {
+            "task_key": "transform_data",
+            "depends_on": [{"task_key": "ingest_data"}],
+            "notebook_task": {
+                "notebook_path": "/Notebooks/02_Transform"
+            },
+            "existing_cluster_id": "cluster-id-123"
+        },
+        {
+            "task_key": "validate_data",
+            "depends_on": [{"task_key": "transform_data"}],
+            "python_wheel_task": {
+                "package_name": "data_validation",
+                "entry_point": "validate",
+                "parameters": ["--table", "processed_data"]
+            }
+        },
+        {
+            "task_key": "notify_success",
+            "depends_on": [{"task_key": "validate_data"}],
+            "notebook_task": {
+                "notebook_path": "/Notebooks/04_Notify"
+            }
+        }
+    ],
+    "schedule": {
+        "quartz_cron_expression": "0 0 2 * * ?",
+        "timezone_id": "America/New_York"
+    },
+    "email_notifications": {
+        "on_failure": ["data-team@company.com"]
+    },
+    "max_concurrent_runs": 1
+}
+
+# Question: How to handle task dependencies?
+# Answer: Use "depends_on" to create DAG
+```
+
+### 167. Job Parameters and Dynamic Values
+
+Pass parameters to jobs dynamically.
+
+```python
+# Notebook: 01_Ingest.py
+# Access job parameters
+dbutils.widgets.text("date", "2024-01-01")
+dbutils.widgets.text("environment", "prod")
+
+process_date = dbutils.widgets.get("date")
+env = dbutils.widgets.get("environment")
+
+print(f"Processing data for {process_date} in {env}")
+
+# Use parameters in queries
+df = spark.sql(f"""
+    SELECT * FROM raw_data 
+    WHERE date = '{process_date}'
+    AND environment = '{env}'
+""")
+
+# Task 2: Set task values for downstream tasks
+dbutils.jobs.taskValues.set(key="row_count", value=df.count())
+dbutils.jobs.taskValues.set(key="processing_time", value="45 minutes")
+
+# Task 3: Read task values from previous task
+row_count = dbutils.jobs.taskValues.get(
+    taskKey="ingest_data", 
+    key="row_count"
+)
+```
+
+### 168. Conditional Task Execution
+
+Run tasks based on conditions.
+
+```python
+# Job Configuration with Conditions
+{
+    "tasks": [
+        {
+            "task_key": "check_data_quality",
+            "notebook_task": {
+                "notebook_path": "/Notebooks/DataQualityCheck"
+            }
+        },
+        {
+            "task_key": "process_good_data",
+            "depends_on": [{
+                "task_key": "check_data_quality",
+                "outcome": "success"
+            }],
+            "notebook_task": {
+                "notebook_path": "/Notebooks/ProcessData"
+            }
+        },
+        {
+            "task_key": "handle_bad_data",
+            "depends_on": [{
+                "task_key": "check_data_quality",
+                "outcome": "failed"
+            }],
+            "notebook_task": {
+                "notebook_path": "/Notebooks/HandleErrors"
+            }
+        }
+    ]
+}
+
+# In DataQualityCheck notebook:
+quality_score = calculate_quality_score(df)
+
+if quality_score < 0.95:
+    raise Exception(f"Data quality below threshold: {quality_score}")
+else:
+    print(f"Data quality passed: {quality_score}")
+```
+
+### 169. Job Monitoring and Alerting
+
+Monitor job runs and set up alerts.
+
+```python
+# Task 1: Query job run history
+runs_df = spark.sql("""
+    SELECT 
+        job_id,
+        run_id,
+        start_time,
+        end_time,
+        state,
+        result_state,
+        TIMESTAMPDIFF(MINUTE, start_time, end_time) as duration_minutes
+    FROM system.lakeflow.job_runs
+    WHERE job_id = 123456
+    AND start_time >= CURRENT_DATE - INTERVAL 7 DAYS
+""")
+
+# Task 2: Create alert for long-running jobs
+spark.sql("""
+    CREATE ALERT long_running_jobs
+    AS SELECT * FROM system.lakeflow.job_runs
+    WHERE state = 'RUNNING'
+    AND TIMESTAMPDIFF(MINUTE, start_time, CURRENT_TIMESTAMP) > 60
+""")
+
+# Task 3: Set up webhook notification
+job_config = {
+    "webhook_notifications": {
+        "on_start": [{
+            "id": "webhook-id-123"
+        }],
+        "on_success": [{
+            "id": "webhook-id-456"
+        }],
+        "on_failure": [{
+            "id": "webhook-id-789"
+        }]
+    }
+}
+
+# Task 4: Custom notification in notebook
+if processing_failed:
+    requests.post(
+        "https://slack.webhook.url",
+        json={"text": f"Job {job_id} failed: {error_message}"}
+    )
+```
+
+### 170. Job Repair and Retry
+
+Handle job failures gracefully.
+
+```python
+# Task 1: Configure automatic retry
+job_config = {
+    "max_retries": 3,
+    "retry_on_timeout": True,
+    "timeout_seconds": 3600
+}
+
+# Task 2: Repair failed job run (only run failed tasks)
+# Use UI: Job Runs > Failed Run > Repair Run
+
+# Task 3: Implement idempotent tasks
+def process_data(date):
+    # Check if already processed
+    if spark.catalog.tableExists(f"processed_data_{date}"):
+        print(f"Data for {date} already processed, skipping...")
+        return
+    
+    # Process data
+    df = spark.read.parquet(f"/raw/{date}")
+    # ... transformation logic
+    df.write.format("delta").saveAsTable(f"processed_data_{date}")
+
+# Task 4: Checkpoint intermediate results
+checkpoint_path = f"dbfs:/checkpoints/job_{job_id}/{run_id}/"
+
+df.write.format("delta") \
+    .mode("overwrite") \
+    .option("checkpointLocation", checkpoint_path) \
+    .save("/intermediate/data")
+```
+
+---
+
+Let me know if you want me to continue with:
+- **Section 5**: Delta Live Tables
+- **Section 6**: Performance Optimization
+- **Section 7**: Unity Catalog & Security
+- **Section 8**: Auto Loader & Streaming
+- **Section 9**: Databricks SQL
+- **Section 10**: MLflow Integration
+
+Or should I continue with all sections?
+
+# SECTION 5: Delta Live Tables (DLT)
+
+### 171. Create Simple DLT Pipeline
+
+Build a basic Delta Live Tables pipeline.
+
+```python
+# File: dlt_pipeline.py
+import dlt
+from pyspark.sql.functions import *
+
+# Task 1: Define bronze (raw) table
+@dlt.table(
+    name="customers_bronze",
+    comment="Raw customer data from source system"
+)
+def customers_bronze():
+    return (
+        spark.readStream
+            .format("cloudFiles")
+            .option("cloudFiles.format", "json")
+            .option("cloudFiles.schemaLocation", "/checkpoints/customers_schema")
+            .load("/mnt/raw/customers/")
+    )
+
+# Task 2: Define silver (cleaned) table
+@dlt.table(
+    name="customers_silver",
+    comment="Cleaned and validated customer data"
+)
+@dlt.expect_or_drop("valid_email", "email IS NOT NULL AND email LIKE '%@%'")
+@dlt.expect_or_drop("valid_age", "age >= 18 AND age <= 120")
+def customers_silver():
+    return (
+        dlt.read_stream("customers_bronze")
+            .select(
+                col("customer_id"),
+                trim(col("name")).alias("name"),
+                lower(col("email")).alias("email"),
+                col("age").cast("int"),
+                col("signup_date").cast("date"),
+                current_timestamp().alias("processed_at")
+            )
+    )
+
+# Task 3: Define gold (aggregated) table
+@dlt.table(
+    name="customers_gold",
+    comment="Customer metrics by age group"
+)
+def customers_gold():
+    return (
+        dlt.read("customers_silver")
+            .withColumn("age_group", 
+                when(col("age") < 25, "18-24")
+                .when(col("age") < 35, "25-34")
+                .when(col("age") < 50, "35-49")
+                .otherwise("50+")
+            )
+            .groupBy("age_group", "signup_date")
+            .agg(
+                count("*").alias("customer_count"),
+                avg("age").alias("avg_age")
+            )
+    )
+```
+
+### 172. DLT Data Quality Expectations
+
+Implement data quality checks in DLT.
+
+```python
+import dlt
+from pyspark.sql.functions import *
+
+# Task 1: Expect (log violations but continue)
+@dlt.table
+@dlt.expect("valid_id", "customer_id IS NOT NULL")
+def customers_with_warnings():
+    return spark.read.table("raw_customers")
+
+# Task 2: Expect or drop (drop invalid rows)
+@dlt.table
+@dlt.expect_or_drop("valid_email", "email LIKE '%@%.%'")
+@dlt.expect_or_drop("valid_phone", "LENGTH(phone) >= 10")
+def customers_clean():
+    return spark.read.table("raw_customers")
+
+# Task 3: Expect or fail (stop pipeline on violation)
+@dlt.table
+@dlt.expect_or_fail("critical_fields", "customer_id IS NOT NULL AND email IS NOT NULL")
+def customers_critical():
+    return spark.read.table("raw_customers")
+
+# Task 4: Multiple expectations with names
+@dlt.table
+@dlt.expect_all({
+    "valid_id": "customer_id IS NOT NULL",
+    "valid_email": "email LIKE '%@%'",
+    "valid_age": "age BETWEEN 18 AND 120",
+    "valid_country": "country IN ('USA', 'UK', 'CA')"
+})
+def customers_validated():
+    return spark.read.table("raw_customers")
+
+# Task 5: Quarantine bad records
+@dlt.table(name="customers_quarantine")
+def customers_quarantine():
+    return (
+        dlt.read("customers_bronze")
+            .filter(
+                (col("email").isNull()) | 
+                (~col("email").like("%@%")) |
+                (col("age") < 18) |
+                (col("age") > 120)
+            )
+            .withColumn("quarantine_reason", 
+                when(col("email").isNull(), "missing_email")
+                .when(~col("email").like("%@%"), "invalid_email")
+                .when((col("age") < 18) | (col("age") > 120), "invalid_age")
+            )
+            .withColumn("quarantine_timestamp", current_timestamp())
+    )
+```
+
+### 173. DLT Streaming Tables
+
+Process streaming data with DLT.
+
+```python
+import dlt
+from pyspark.sql.functions import *
+
+# Task 1: Simple streaming table
+@dlt.table(
+    name="sensor_readings_stream"
+)
+def sensor_readings_stream():
+    return (
+        spark.readStream
+            .format("kafka")
+            .option("kafka.bootstrap.servers", "localhost:9092")
+            .option("subscribe", "sensor-data")
+            .load()
+            .select(
+                from_json(col("value").cast("string"), schema).alias("data")
+            )
+            .select("data.*")
+    )
+
+# Task 2: Streaming aggregation with watermark
+@dlt.table(
+    name="sensor_metrics_5min"
+)
+def sensor_metrics_5min():
+    return (
+        dlt.read_stream("sensor_readings_stream")
+            .withWatermark("timestamp", "10 minutes")
+            .groupBy(
+                window(col("timestamp"), "5 minutes"),
+                col("sensor_id")
+            )
+            .agg(
+                avg("temperature").alias("avg_temp"),
+                max("temperature").alias("max_temp"),
+                min("temperature").alias("min_temp"),
+                count("*").alias("reading_count")
+            )
+    )
+
+# Task 3: Stream-to-stream join
+@dlt.table(
+    name="enriched_readings"
+)
+def enriched_readings():
+    readings = dlt.read_stream("sensor_readings_stream")
+    metadata = dlt.read("sensor_metadata")  # Static table
+    
+    return readings.join(metadata, "sensor_id", "left")
+
+# Task 4: Apply SCD Type 2 in streaming
+@dlt.view
+def customer_changes_stream():
+    return (
+        spark.readStream
+            .format("delta")
+            .option("readChangeFeed", "true")
+            .option("startingVersion", 0)
+            .table("customers_source")
+    )
+
+@dlt.apply_changes(
+    target="customers_scd2",
+    source="customer_changes_stream",
+    keys=["customer_id"],
+    sequence_by="update_timestamp",
+    stored_as_scd_type="2"
+)
+```
+
+### 174. DLT Apply Changes (CDC)
+
+Implement Change Data Capture with DLT.
+
+```python
+import dlt
+
+# Task 1: Simple CDC - SCD Type 1
+@dlt.view
+def customers_cdc_source():
+    return (
+        spark.readStream
+            .format("cloudFiles")
+            .option("cloudFiles.format", "json")
+            .load("/mnt/cdc/customers/")
+    )
+
+dlt.apply_changes(
+    target="customers_current",
+    source="customers_cdc_source",
+    keys=["customer_id"],
+    sequence_by="update_timestamp",
+    ignore_null_updates=True,
+    stored_as_scd_type="1"  # Overwrite with latest
+)
+
+# Task 2: SCD Type 2 (Track history)
+dlt.apply_changes(
+    target="customers_history",
+    source="customers_cdc_source",
+    keys=["customer_id"],
+    sequence_by="update_timestamp",
+    stored_as_scd_type="2",  # Keep history
+    track_history_column_list=["name", "email", "address"]
+)
+
+# Result:
+"""
++------------+-------+------------------+-------------------+-------------------+----------+
+|customer_id |name   |email             |__START_AT         |__END_AT           |__CURRENT |
++------------+-------+------------------+-------------------+-------------------+----------+
+|1           |Alice  |alice@old.com     |2023-01-01 10:00:00|2023-06-01 15:00:00|false     |
+|1           |Alice  |alice@new.com     |2023-06-01 15:00:00|NULL               |true      |
++------------+-------+------------------+-------------------+-------------------+----------+
+"""
+
+# Task 3: Apply changes with deletes
+dlt.apply_changes(
+    target="customers_with_deletes",
+    source="customers_cdc_source",
+    keys=["customer_id"],
+    sequence_by="update_timestamp",
+    apply_as_deletes=expr("operation = 'DELETE'"),
+    stored_as_scd_type="1"
+)
+
+# Task 4: Conditional updates
+dlt.apply_changes(
+    target="orders_updated",
+    source="orders_cdc_source",
+    keys=["order_id"],
+    sequence_by="updated_at",
+    where="status IN ('completed', 'cancelled')",  # Only apply certain changes
+    stored_as_scd_type="1"
+)
+```
+
+### 175. DLT Pipeline Configuration
+
+Configure DLT pipeline settings.
+
+```json
+{
+    "id": "customers-etl-pipeline",
+    "name": "Customer Data Pipeline",
+    "storage": "/mnt/dlt/customers",
+    "target": "customer_db",
+    "configuration": {
+        "pipeline.mode": "triggered",
+        "spark.databricks.delta.optimizeWrite.enabled": "true",
+        "spark.databricks.delta.autoCompact.enabled": "true"
+    },
+    "clusters": [
+        {
+            "label": "default",
+            "num_workers": 5,
+            "node_type_id": "Standard_DS3_v2",
+            "autoscale": {
+                "min_workers": 2,
+                "max_workers": 10,
+                "mode": "ENHANCED"
+            }
+        }
+    ],
+    "libraries": [
+        {
+            "pypi": {
+                "package": "requests==2.28.0"
+            }
+        }
+    ],
+    "continuous": false,
+    "development": false,
+    "photon": true,
+    "channel": "CURRENT"
+}
+```
+
+```python
+# Pipeline modes:
+"""
+1. Triggered (Batch)
+   - Runs once when triggered
+   - Processes all available data
+   - Cost-effective for batch workloads
+
+2. Continuous (Streaming)
+   - Always running
+   - Processes data as it arrives
+   - Low latency requirements
+   - Higher cost
+"""
+
+# Access pipeline parameters in code
+pipeline_id = spark.conf.get("pipeline.id")
+target_schema = spark.conf.get("pipeline.target")
+```
+
+### 176. DLT Monitoring and Observability
+
+Monitor DLT pipeline execution.
+
+```python
+# Task 1: Query pipeline event logs
+pipeline_events = spark.read.format("delta").load(
+    "dbfs:/pipelines/<pipeline-id>/system/events"
+)
+
+# Task 2: Analyze data quality metrics
+quality_metrics = spark.sql("""
+    SELECT 
+        dataset,
+        expectation,
+        passed_records,
+        failed_records,
+        ROUND(100.0 * passed_records / (passed_records + failed_records), 2) as pass_rate
+    FROM event_log
+    WHERE event_type = 'flow_progress'
+    AND expectations IS NOT NULL
+""")
+
+quality_metrics.display()
+
+# Expected Output:
+"""
++------------------+--------------+---------------+---------------+---------+
+|dataset           |expectation   |passed_records |failed_records |pass_rate|
++------------------+--------------+---------------+---------------+---------+
+|customers_silver  |valid_email   |9500           |500            |95.00    |
+|customers_silver  |valid_age     |9800           |200            |98.00    |
++------------------+--------------+---------------+---------------+---------+
+"""
+
+# Task 3: Track pipeline performance
+performance_df = spark.sql("""
+    SELECT 
+        flow_name,
+        timestamp,
+        num_output_rows,
+        metrics.num_input_rows,
+        (timestamp - lag(timestamp) OVER (PARTITION BY flow_name ORDER BY timestamp)) 
+            as processing_time_seconds
+    FROM event_log
+    WHERE event_type = 'flow_progress'
+""")
+
+# Task 4: Monitor data freshness
+spark.sql("""
+    SELECT 
+        table_name,
+        MAX(timestamp) as last_updated,
+        TIMESTAMPDIFF(MINUTE, MAX(timestamp), CURRENT_TIMESTAMP()) as minutes_since_update
+    FROM dlt_metadata
+    GROUP BY table_name
+""")
+
+# Task 5: Alert on quality issues
+low_quality_tables = spark.sql("""
+    SELECT dataset, expectation, failed_records
+    FROM event_log
+    WHERE event_type = 'flow_progress'
+    AND failed_records > 100
+""")
+
+if low_quality_tables.count() > 0:
+    send_alert("Data quality issues detected", low_quality_tables)
+```
+
+### 177. DLT Materialized Views
+
+Create materialized views in DLT.
+
+```python
+import dlt
+from pyspark.sql.functions import *
+
+# Task 1: Create a view (not materialized)
+@dlt.view(
+    name="customers_view",
+    comment="Virtual view of customer data"
+)
+def customers_view():
+    return (
+        spark.read.table("customers_bronze")
+            .filter(col("status") == "active")
+    )
+
+# Task 2: Create materialized table (stored)
+@dlt.table(
+    name="customers_materialized",
+    comment="Materialized customer data",
+    table_properties={
+        "delta.autoOptimize.optimizeWrite": "true",
+        "delta.autoOptimize.autoCompact": "true"
+    }
+)
+def customers_materialized():
+    return (
+        spark.read.table("customers_bronze")
+            .filter(col("status") == "active")
+    )
+
+# Task 3: Temporary view (intermediate processing)
+@dlt.view(
+    name="temp_customer_dedup",
+    temporary=True
+)
+def temp_customer_dedup():
+    window = Window.partitionBy("customer_id").orderBy(desc("update_timestamp"))
+    return (
+        dlt.read("customers_bronze")
+            .withColumn("row_num", row_number().over(window))
+            .filter(col("row_num") == 1)
+            .drop("row_num")
+    )
+
+# Task 4: Use temporary view in downstream table
+@dlt.table(name="customers_deduplicated")
+def customers_deduplicated():
+    return dlt.read("temp_customer_dedup")
+```
+
+### 178. DLT Advanced Patterns
+
+Implement complex DLT patterns.
+
+```python
+import dlt
+from pyspark.sql.functions import *
+
+# Task 1: Slowly Changing Dimension Type 2 with manual implementation
+@dlt.table(
+    name="customer_scd2_manual"
+)
+def customer_scd2_manual():
+    # Read current state
+    if spark.catalog.tableExists("customer_scd2_manual"):
+        current = spark.read.table("customer_scd2_manual")
+    else:
+        current = spark.createDataFrame([], schema)
+    
+    # Read incoming changes
+    incoming = dlt.read("customer_changes")
+    
+    # Close out old records
+    updates = (
+        current
+            .join(incoming, "customer_id", "inner")
+            .where(
+                (current.name != incoming.name) | 
+                (current.email != incoming.email)
+            )
+            .select(
+                current["*"],
+                lit(current_timestamp()).alias("end_date"),
+                lit(False).alias("is_current")
+            )
+    )
+    
+    # Add new records
+    inserts = (
+        incoming
+            .withColumn("start_date", current_timestamp())
+            .withColumn("end_date", lit(None).cast("timestamp"))
+            .withColumn("is_current", lit(True))
+    )
+    
+    return updates.union(inserts)
+
+# Task 2: Multi-hop architecture with different refresh rates
+@dlt.table(
+    name="bronze_raw",
+    table_properties={
+        "pipelines.autoOptimize.zOrderCols": "ingestion_timestamp"
+    }
+)
+def bronze_raw():
+    # Append-only, never updated
+    return (
+        spark.readStream
+            .format("cloudFiles")
+            .option("cloudFiles.format", "json")
+            .load("/mnt/landing/")
+            .withColumn("ingestion_timestamp", current_timestamp())
+    )
+
+@dlt.table(
+    name="silver_cleaned",
+    table_properties={
+        "pipelines.trigger.interval": "5 minutes"
+    }
+)
+def silver_cleaned():
+    # Updated every 5 minutes
+    return dlt.read_stream("bronze_raw").transform(clean_data)
+
+@dlt.table(
+    name="gold_aggregates",
+    table_properties={
+        "pipelines.trigger.interval": "1 hour"
+    }
+)
+def gold_aggregates():
+    # Updated hourly
+    return dlt.read("silver_cleaned").transform(aggregate_data)
+
+# Task 3: Error handling and retry logic
+@dlt.table(name="customers_with_retry")
+def customers_with_retry():
+    max_retries = 3
+    retry_count = 0
+    
+    while retry_count < max_retries:
+        try:
+            df = load_customer_data()
+            validate_data(df)
+            return df
+        except Exception as e:
+            retry_count += 1
+            if retry_count == max_retries:
+                log_to_quarantine(e)
+                raise
+            time.sleep(2 ** retry_count)  # Exponential backoff
+```
+
+### 179. DLT Python vs SQL
+
+Compare Python and SQL implementations in DLT.
+
+```python
+# Python Implementation
+import dlt
+from pyspark.sql.functions import *
+
+@dlt.table(
+    name="customers_python",
+    comment="Customer data processed in Python"
+)
+@dlt.expect_or_drop("valid_email", "email IS NOT NULL")
+def customers_python():
+    return (
+        spark.read.format("delta").table("raw_customers")
+            .filter(col("status") == "active")
+            .withColumn("full_name", concat(col("first_name"), lit(" "), col("last_name")))
+            .select("customer_id", "full_name", "email", "signup_date")
+    )
+```
+
+```sql
+-- SQL Implementation
+-- File: dlt_pipeline.sql
+
+CREATE OR REFRESH STREAMING LIVE TABLE customers_sql
+COMMENT "Customer data processed in SQL"
+TBLPROPERTIES ("quality" = "gold")
+AS SELECT 
+    customer_id,
+    CONCAT(first_name, ' ', last_name) as full_name,
+    email,
+    signup_date
+FROM STREAM(LIVE.raw_customers)
+WHERE status = 'active';
+
+-- Add expectations
+CREATE OR REFRESH STREAMING LIVE TABLE customers_sql (
+    CONSTRAINT valid_email EXPECT (email IS NOT NULL) ON VIOLATION DROP ROW,
+    CONSTRAINT valid_id EXPECT (customer_id IS NOT NULL) ON VIOLATION FAIL UPDATE
+)
+AS SELECT * FROM STREAM(LIVE.raw_customers);
+
+-- Materialized view
+CREATE OR REFRESH LIVE TABLE customer_summary
+AS SELECT 
+    DATE_TRUNC('month', signup_date) as month,
+    COUNT(*) as customer_count,
+    COUNT(DISTINCT email) as unique_emails
+FROM LIVE.customers_sql
+GROUP BY DATE_TRUNC('month', signup_date);
+```
+
+### 180. DLT Testing and Development
+
+Test DLT pipelines before production.
+
+```python
+# Task 1: Development mode
+# Add to pipeline configuration:
+{
+    "development": true,
+    "configuration": {
+        "pipeline.development.mode": "true"
+    }
+}
+
+# Development mode features:
+"""
+1. Reuses existing cluster
+2. Faster iterations
+3. Doesn't publish to production
+4. Lower cost
+"""
+
+# Task 2: Test with sample data
+@dlt.table(name="customers_test")
+def customers_test():
+    if spark.conf.get("pipeline.development.mode") == "true":
+        # Use sample data in dev
+        return spark.read.parquet("/mnt/test-data/customers_sample.parquet")
+    else:
+        # Use real data in prod
+        return spark.read.parquet("/mnt/prod-data/customers/")
+
+# Task 3: Validate pipeline before deployment
+def validate_pipeline():
+    # Check table exists
+    assert spark.catalog.tableExists("customers_silver"), "Silver table missing"
+    
+    # Check row count
+    count = spark.table("customers_silver").count()
+    assert count > 0, "No data in silver table"
+    
+    # Check data quality
+    null_emails = spark.sql("""
+        SELECT COUNT(*) FROM customers_silver WHERE email IS NULL
+    """).collect()[0][0]
+    assert null_emails == 0, f"Found {null_emails} null emails"
+    
+    # Check expectations
+    quality_metrics = get_data_quality_metrics()
+    assert quality_metrics['pass_rate'] > 95, "Data quality below threshold"
+
+# Task 4: Blue-green deployment
+"""
+1. Create new pipeline version
+2. Run in parallel with existing
+3. Compare results
+4. Switch traffic when validated
+5. Decommission old pipeline
+"""
+```
+
+---
+
+## Should I continue with **SECTION 6: Performance Optimization**?
+
+This will cover:
+- Caching strategies
+- Adaptive Query Execution
+- Partition pruning
+- Broadcast joins
+- File compaction
+- Query optimization techniques
+- Databricks Photon
+
+Let me know when you're ready!

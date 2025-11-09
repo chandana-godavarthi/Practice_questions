@@ -1,0 +1,87 @@
+
+1. Write PySpark code to get top 2 products by amount per user.
+
++--------+----------+-------+
+|user_id |product_id|amount |
++--------+----------+-------+
+|1       |101       |200    |
+|1       |102       |500    |
+|1       |103       |300    |
+|2       |101       |400    |
+|2       |102       |100    |
++--------+----------+-------+
+
+
+2. Given Sales data 
+
++--------+-------+------+
+|region  |month  |sales |
++--------+-------+------+
+|East    |Jan    |100   |
+|East    |Feb    |120   |
+|West    |Jan    |80    |
++--------+-------+------+
+
+Transform to this 
+
++--------+-----+-----+
+|region  |Jan  |Feb  |
++--------+-----+-----+
+|East    |100  |120  |
+|West    |80   |NULL |
++--------+-----+-----+
+
+
+3. Parse the JSON, explode the events array, and create a DataFrame with columns: user_id, event_type, timestamp
+
+# Sample DataFrame
+data = [
+    ('{"user_id":1,"events":[{"event_type":"click","timestamp":"2023-01-01T10:00:00"},{"event_type":"purchase","timestamp":"2023-01-01T10:05:00"}]}',),
+    ('{"user_id":2,"events":[{"event_type":"click","timestamp":"2023-01-02T11:00:00"}]}',)
+]
+
+
+4. Merge (Upsert) New JSON Data into Existing Table
+
+user_id	name	age
+1		Alice	30
+2		Bob		25
+
+New data : 
+{"user_id":1, "name":"Alice", "age":31}
+{"user_id":3, "name":"Charlie", "age":22}
+
+5.Find Patients with Increasing Sugar level
+
+Problem:
+You have patient monthly Sugar level details:
+Find users whose Sugar levels are strictly increasing every month.
+
+user_id	month	Value
+1		2023-01	100
+1		2023-02	130
+1		2023-03	160
+2		2023-01	170
+2		2023-02	180
+2		2023-03	150
+
+
+
+6. Calculate Length of Stay and Total Number of Tests During Hospitalization
+
+For each patient, calculate their hospital length of stay (in days) and the total number of lab tests done during their stay.
+
+| patient_id | name    | gender | dob        | admission_date | discharge_date |
+| ---------- | ------- | ------ | ---------- | -------------- | -------------- |
+| 1          | Alice   | F      | 1980-05-20 | 2023-07-01     | 2023-07-10     |
+| 2          | Bob     | M      | 1975-03-15 | 2023-07-02     | 2023-07-12     |
+| 3          | Charlie | M      | 1990-11-30 | 2023-07-05     | 2023-07-15     |
+
+| test_id | patient_id | test_type  | test_date  | test_result | normal_range_min | normal_range_max |
+| ------- | ---------- | ---------- | ---------- | ----------- | ---------------- | ---------------- |
+| 101     | 1          | Hemoglobin | 2023-07-02 | 13.5        | 12.0             | 16.0             |
+| 102     | 1          | Hemoglobin | 2023-07-08 | 11.0        | 12.0             | 16.0             |
+| 103     | 2          | Hemoglobin | 2023-07-03 | 14.0        | 12.0             | 16.0             |
+| 104     | 2          | Glucose    | 2023-07-04 | 180         | 70               | 110              |
+| 105     | 3          | Hemoglobin | 2023-07-06 | 15.0        | 12.0             | 16.0             |
+| 106     | 3          | Glucose    | 2023-07-10 | 95          | 70               | 110              |
